@@ -23,3 +23,5 @@ If ISO/SPEED remain unavailable, stop. Do not expand V0.1 with localization or p
 
 
 Build trigger: Actions enabled for fork; validation build requested.
+
+Validation build trigger after workflow activation.
