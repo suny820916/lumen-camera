@@ -20,3 +20,6 @@ Validate one change only before broader SAGI customization:
 7. Record a short clip and verify save, audio, focus, and stability.
 
 If ISO/SPEED remain unavailable, stop. Do not expand V0.1 with localization or presets until the camera-control path is proven.
+
+
+Build trigger: Actions enabled for fork; validation build requested.
