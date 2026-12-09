@@ -1,4 +1,4 @@
-# XcodeGen spec — generate the Xcode project with:
+# Modified for SAGI Lumen V0.1 validation build. Upstream: jeshiomurmu/lumen-camera\n# XcodeGen spec — generate the Xcode project with:
 #   brew install xcodegen && cd ios && xcodegen
 # then open LumenCamera.xcodeproj, set your Team under Signing, and run on a device.
 name: LumenCamera
@@ -25,9 +25,9 @@ targets:
         buildPhase: none
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.lumen.camera
-        PRODUCT_NAME: Lumen
-        MARKETING_VERSION: "1.0.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen
+        PRODUCT_NAME: SAGI Lumen
+        MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: LumenCamera/Bridge/LumenCamera-Bridging-Header.h
@@ -54,7 +54,7 @@ targets:
       - target: LumenCamera
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.lumen.camera.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: LumenCamera
         SWIFT_VERSION: "5.0"
