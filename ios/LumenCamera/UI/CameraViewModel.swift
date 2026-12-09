@@ -205,9 +205,20 @@ final class CameraViewModel: ObservableObject {
             return mode == .portrait ? (CameraService.depthDevice(front: true) ?? CameraService.front()) : CameraService.front()
         }
         switch mode {
-        case .video, .proVideo: return CameraService.backVirtual() ?? currentLens?.device
-        case .portrait: return CameraService.depthDevice(front: false) ?? currentLens?.device
-        default: return currentLens?.device ?? CameraService.backVirtual()
+        case .video:
+            return CameraService.backVirtual() ?? currentLens?.device
+        case .proVideo:
+            // SAGI Lumen V0.1: force the physical 1× wide camera in Pro Video.
+            // The virtual triple-camera device on iPhone 16 Pro reports that custom
+            // exposure is unavailable, which disables manual ISO and shutter speed.
+            // Keeping normal Video on the virtual camera preserves upstream behaviour.
+            return lenses.first { $0.device.deviceType == .builtInWideAngleCamera }?.device
+                ?? currentLens?.device
+                ?? CameraService.backVirtual()
+        case .portrait:
+            return CameraService.depthDevice(front: false) ?? currentLens?.device
+        default:
+            return currentLens?.device ?? CameraService.backVirtual()
         }
     }
 
