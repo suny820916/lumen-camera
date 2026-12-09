@@ -1,25 +1,25 @@
 PASS  Imaging core tests — 109 checks passed, 0 failed
-PASS  Launch — cold start 2008 ms
-PASS  Resume — camera session reopened (2 sessions)
+PASS  Launch — cold start 2540 ms
+PASS  Resume — camera session reopened (3 sessions)
 PASS  Settings: pick a value — Photo > Engine > Phone processing
-      photo 1: shot kind=isp shutter_free=451ms saved=1101ms aspect=3:4
-      photo 2: shot kind=isp shutter_free=329ms saved=703ms aspect=3:4
-      photo 3: shot kind=isp shutter_free=366ms saved=551ms aspect=3:4
-PASS  Photo (instant) — shutter_free=366ms saved=551ms
-PASS  Rapid shots — 5/5 saved within 2685 ms
-PASS  Camera picture saved — 1280x960 stored, EXIF orientation 6, shown portrait · mean 102 · contrast (std) 47.5 (copy: camera-sample.jpg)
+      photo 1: shot kind=isp shutter_free=499ms saved=1054ms aspect=3:4
+      photo 2: shot kind=isp shutter_free=334ms saved=618ms aspect=3:4
+      photo 3: shot kind=isp shutter_free=352ms saved=598ms aspect=3:4
+PASS  Photo (instant) — shutter_free=352ms saved=598ms
+PASS  Rapid shots — 5/5 saved within 3087 ms
+PASS  Camera picture saved — 1280x960 stored, EXIF orientation 6, shown portrait · mean 102 · contrast (std) 47.6 (copy: camera-sample.jpg)
 PASS  Photo orientation (phone upright → portrait photo) — EXIF orientation 6
 PASS  Aspect 3:4 — saved 1280x960 (long/short 1.333)
 PASS  Aspect 9:16 — saved 1280x720 (long/short 1.778)
 PASS  Aspect 1:1 — saved 960x960 (long/short 1.000)
 PASS  Aspect Full — saved 1280x590 (long/short 2.169)
 PASS  Exposure dial — state ev=1
-PASS  Self-timer 3 s — photo taken after 5584 ms
+PASS  Self-timer 3 s — photo taken after 5818 ms
 N/A   Look (live colour effect) — emulated camera offers no colour effects
 N/A   Flash / torch — emulated camera has no flash
-PASS  Night (multi-frame) — shot kind=night-merge shutter_free=1694ms saved=2885ms aspect=3:4 · night captured=8/8 1676ms
+PASS  Night (multi-frame) — shot kind=night-merge shutter_free=1961ms saved=4097ms aspect=3:4 · night captured=8/8 1882ms
 PASS  Tap to focus — state focus=tap 0.50,0.46
-PASS  Exposure slider (drag after tap) — state ev=4
+FAIL  Exposure slider (drag after tap) — no EV change
 PASS  AE/AF lock (long press) — state focus=lock 0.50,0.46
       zoom stops: 1
 N/A   Zoom lens pills — single stop
@@ -27,25 +27,25 @@ N/A   Zoom wheel (drag) — this camera cannot zoom (range 1.00-1.00×)
 N/A   Pinch zoom — adb cannot send two-finger gestures (pinch is wired to the same zoom call)
 PASS  Swipe viewfinder to change mode — state mode=VIDEO
 PASS  Portrait aperture dial — state aperture=2.2
-PASS  Portrait (segmentation + background blur) — portrait 960x1280 f/2.0 segment=1269ms blur=895ms coverage=0.000 · PORTRAIT_20261202_135821_073.jpg
+PASS  Portrait (segmentation + background blur) — portrait 960x1280 f/2.0 segment=1753ms blur=888ms coverage=0.000 · PORTRAIT_20261209_181954_107.jpg
 PASS  Pro: EV — state ev=1
 N/A   Pro: ISO — camera does not allow manual ISO
 N/A   Pro: shutter — camera does not allow manual shutter
 PASS  Pro: manual focus — state pro iso=null shutter=null wb=null focus=0.0
 PASS  Pro: white balance — state pro iso=null shutter=null wb=2000 focus=0.0020833334
-PASS  Pro photo — shot kind=isp shutter_free=217ms saved=722ms aspect=3:4
+PASS  Pro photo — shot kind=isp shutter_free=401ms saved=457ms aspect=3:4
 PASS  Pro presets sheet — opens
-PASS  Night sky (astro stack) — shot kind=astro-stack shutter_free=8635ms saved=8635ms aspect=3:4
+PASS  Night sky (astro stack) — shot kind=astro-stack shutter_free=9516ms saved=9516ms aspect=3:4
 PASS  Frame-rate list (all camera rates) — 15 fps, 24 fps, 25 fps, 30 fps
 PASS  Bitrate up to 150 Mb/s — selected
 PASS  Video quick format pills — resolution + fps pills shown
-PASS  Video recording — codec_name=h264 width=1280 height=720 avg_frame_rate=1507500/120431 bit_rate=2410629  · request: record HD 30fps codec=H.264 encoder=c2.android.avc.encoder bitrate=150Mb/s (encoder max 12)
-      header: orientation=XYZ readout=0.050 ms video=VID_20261202_140200_225.mp4 vendor=Google id=sdk_gphone64_x86_64
-      samples: 1254 over 12.53 s = 100 Hz; first sample at +0.005 s from the first video frame; video 16.06 s
-      injected rotation [0.5, -0.25, 1.0] rad/s found in 203 samples (5.57 - 7.59 s)
+PASS  Video recording — codec_name=h264 width=1280 height=720 avg_frame_rate=9315000/771799 bit_rate=2406215  · request: record HD 30fps codec=H.264 encoder=c2.android.avc.encoder bitrate=150Mb/s (encoder max 12)
+      header: orientation=XYZ readout=0.050 ms video=VID_20261209_182347_193.mp4 vendor=Google id=sdk_gphone64_x86_64
+      samples: 1349 over 13.48 s = 100 Hz; first sample at +0.034 s from the first video frame; video 17.15 s
+      injected rotation [0.5, -0.25, 1.0] rad/s found in 203 samples (6.32 - 8.34 s)
       accelerometer mid-clip: 0.00, 1.00, 0.08 g (|a| = 1.00 g)
-      Gyroflow parser (telemetry-parser): camera='Google' model='sdk gphone64 x86 64' 1254 gyro samples read, first 0.0 ms, last 12530.0 ms
-PASS  Gyro data (Gyroflow .gcsv) — samples: 1254 over 12.53 s = 100 Hz; first sample at +0.005 s from the first video frame; video 16.06 s
+      Gyroflow parser (telemetry-parser): camera='Google' model='sdk gphone64 x86 64' 1349 gyro samples read, first 0.0 ms, last 13480.0 ms
+PASS  Gyro data (Gyroflow .gcsv) — samples: 1349 over 13.48 s = 100 Hz; first sample at +0.034 s from the first video frame; video 17.15 s
 PASS  Pro Video controls — shown
 PASS  Switch camera (front) — front photo: kind=isp
 PASS  Gallery opens — in-app viewer
@@ -54,11 +54,11 @@ PASS  Gallery grid — 18 thumbnails on screen
 PASS  Gallery delete — 19 → 18 files
 PASS  Gallery close — back to camera
 PASS  Settings pages — 10/10 sections open and return
-      frames: 14559 rendered, janky 13371 (91.84%), 50th 57ms, 90th 85ms
+      frames: 13957 rendered, janky 12945 (92.75%), 50th 61ms, 90th 97ms
 PASS  UI thread never blocked by the camera — 0 stalls
 PASS  Layout: small phone (360×640 dp) — camera controls reachable
 PASS  Layout: tablet portrait (800×1280 dp) — ok
 PASS  Layout: tablet landscape (side rail) — ok
 PASS  No crashes — 0 fatal exceptions in the whole run
 
-SUMMARY: 45 passed, 0 failed, 7 not applicable on the emulator
+SUMMARY: 44 passed, 1 failed, 7 not applicable on the emulator
