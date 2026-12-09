@@ -1,0 +1,95 @@
+name: SAGI Lumen V0.1 iOS Validation
+
+on:
+  push:
+    branches: [sagi-lumen-v0.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sagi-lumen-v01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  models:
+    name: Core ML models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: lumen-models-${{ hashFiles('tools/export_models.py') }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Export Core ML models
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.0 torchvision==0.22.0
+          pip install onnx onnxruntime numpy coremltools==9.0
+          python tools/export_models.py --coreml --out models
+      - uses: actions/upload-artifact@v4
+        with:
+          name: models-coreml
+          path: models/*.mlpackage
+          if-no-files-found: error
+
+  ios:
+    name: iOS unsigned IPA
+    needs: models
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: models-coreml
+          path: coreml
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+      - name: Compile Core ML models
+        run: |
+          shopt -s nullglob
+          for m in coreml/*.mlpackage; do
+            xcrun coremlcompiler compile "$m" ios/LumenCamera/Resources/Models/
+          done
+          ls -la ios/LumenCamera/Resources/Models
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project LumenCamera.xcodeproj -scheme LumenCamera -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION="0.1.${GITHUB_RUN_NUMBER}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          set -e
+          rm -rf Payload ../dist
+          mkdir -p Payload ../dist
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' | head -n 1)"
+          test -n "$APP_PATH"
+          cp -R "$APP_PATH" Payload/
+          zip -qry "../dist/SAGI-Lumen-V0.1-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
+          ls -lah ../dist
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagi-ios-build-log
+          path: ios/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sagi-lumen-v0.1-ipa
+          path: dist/*.ipa
+          if-no-files-found: error
