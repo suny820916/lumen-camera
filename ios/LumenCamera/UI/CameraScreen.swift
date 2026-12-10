@@ -210,7 +210,7 @@ struct CameraScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             HStack(spacing: 8) {
-                ModeColumn(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy,
+                ModeColumn(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy && !vm.sportsBursting,
                            onSelect: selectMode, onMore: { vm.sheet = .more })
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 shutterCluster(vertical: true, height: 108)
@@ -248,7 +248,9 @@ struct CameraScreen: View {
                     StatusPill(text: "\(v.fps)", label: "Video frame rate") { vm.cycleVideoFps() }
                 }
             } else if vm.mode == .sportsPhoto {
-                StatusPill(text: "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · ×\(vm.sportsPreset.burstFrames)",
+                StatusPill(text: vm.sportsBursting
+                           ? "SPORTS BURST · 松手停止"
+                           : "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · 点按单张 / 长按连拍",
                            active: true, label: "Sports photo preset")
             } else if vm.mode == .portrait {
                 StatusPill(text: String(format: "ƒ %.1f", vm.settings.portraitAperture), active: vm.quick == .aperture,
@@ -353,6 +355,8 @@ struct CameraScreen: View {
             } else {
                 ZoomControl(stops: vm.zoomStops, factor: vm.zoomFactor, range: vm.zoomRange, rotation: rotation,
                             onStop: selectZoom, onFactor: { vm.setZoomFactor($0) })
+                    .allowsHitTesting(!vm.sportsBursting)
+                    .opacity(vm.sportsBursting ? 0.55 : 1)
                     .transition(.opacity)
             }
             if showModes {
@@ -361,7 +365,7 @@ struct CameraScreen: View {
                         ControlStrip(items: quickItems, selected: vm.quick, rotation: rotation) { vm.selectQuick($0) }
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else {
-                        ModeCarousel(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy,
+                        ModeCarousel(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy && !vm.sportsBursting,
                                      onSelect: selectMode, onMore: { vm.sheet = .more })
                             .opacity(vm.recording ? 0 : 1)
                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -384,6 +388,8 @@ struct CameraScreen: View {
                        countdown: vm.countdown, thumbnail: vm.thumbnail, rotation: rotation, flipEnabled: vm.canFlip,
                        height: height,
                        onShutter: { vm.shutter() },
+                       onSportsBurstStart: vm.mode == .sportsPhoto ? { vm.startSportsStillBurst() } : nil,
+                       onSportsBurstEnd: vm.mode == .sportsPhoto ? { vm.stopSportsStillBurst() } : nil,
                        onGallery: { vm.sheet = .gallery },
                        onFlip: flip)
     }
