@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Modified for SAGI Lumen V0.1 validation build. Upstream: jeshiomurmu/lumen-camera -->\n<plist version="1.0">
+<!-- Modified for SAGI Lumen V0.1 validation build. Upstream: jeshiomurmu/lumen-camera -->
+<plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
