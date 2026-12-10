@@ -334,10 +334,14 @@ final class PhotoPipeline {
         let w = cg.width, h = cg.height
         guard w > 4, h > 4 else { return 0 }
         var gray = [UInt8](repeating: 0, count: w * h)
-        guard let ctx = CGContext(data: &gray, width: w, height: h, bitsPerComponent: 8,
-                                  bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
-                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return 0 }
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let drew = gray.withUnsafeMutableBytes { raw -> Bool in
+            guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drew else { return 0 }
 
         var total = 0.0
         var samples = 0
