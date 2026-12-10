@@ -105,6 +105,11 @@ final class CameraService: NSObject {
     private var liveTimer: DispatchSourceTimer?
     private var frameCounter = 0
     private var recordContinuation: CheckedContinuation<URL?, Never>?
+    private var actionBurstActive = false
+    private var actionBurstJPEGs: [Data] = []
+    private var actionBurstLastPTS: CMTime = .invalid
+    private var actionBurstDimensions = CMVideoDimensions(width: 0, height: 0)
+    private let actionBurstContext = CIContext(options: [.cacheIntermediates: false])
 
     /// When the movie file actually started (CoreMotion's uptime clock), for the gyro log.
     var recordingStartUptime: TimeInterval = 0
@@ -908,12 +913,77 @@ final class CameraService: NSObject {
     }
 }
 
+// MARK: - SAGI action burst
+
+extension CameraService {
+    struct ActionBurstResult: Sendable {
+        let jpegFrames: [Data]
+        let width: Int
+        let height: Int
+    }
+
+    /// Long-press Sports Photo burst. It samples the live camera stream rather than
+    /// waiting for still-photo processing, so football action cadence is visibly faster.
+    func beginActionBurst() {
+        analysisQueue.async {
+            self.actionBurstJPEGs.removeAll(keepingCapacity: true)
+            self.actionBurstLastPTS = .invalid
+            self.actionBurstDimensions = CMVideoDimensions(width: 0, height: 0)
+            self.actionBurstActive = true
+        }
+    }
+
+    func endActionBurst() async -> ActionBurstResult {
+        await withCheckedContinuation { cont in
+            analysisQueue.async {
+                self.actionBurstActive = false
+                let frames = self.actionBurstJPEGs
+                let dims = self.actionBurstDimensions
+                self.actionBurstJPEGs.removeAll(keepingCapacity: true)
+                cont.resume(returning: ActionBurstResult(jpegFrames: frames,
+                                                        width: Int(dims.width),
+                                                        height: Int(dims.height)))
+            }
+        }
+    }
+
+    private func collectActionBurstFrame(_ pb: CVPixelBuffer, pts: CMTime) {
+        guard actionBurstActive, actionBurstJPEGs.count < 30 else { return }
+
+        if actionBurstLastPTS.isValid {
+            let dt = CMTimeGetSeconds(CMTimeSubtract(pts, actionBurstLastPTS))
+            guard dt.isFinite, dt >= 1.0 / 12.0 else { return }
+        }
+        actionBurstLastPTS = pts
+
+        var img = CIImage(cvPixelBuffer: pb)
+        let front = device?.position == .front
+        let orientation: CGImagePropertyOrientation
+        switch Int(previewAngle) {
+        case 0: orientation = front ? .upMirrored : .up
+        case 180: orientation = front ? .downMirrored : .down
+        case 270: orientation = front ? .rightMirrored : .left
+        default: orientation = front ? .leftMirrored : .right
+        }
+        img = img.oriented(orientation)
+
+        guard let cg = actionBurstContext.createCGImage(img, from: img.extent),
+              let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.92) else { return }
+
+        actionBurstDimensions = CMVideoDimensions(width: Int32(cg.width), height: Int32(cg.height))
+        actionBurstJPEGs.append(jpeg)
+    }
+}
+
 // MARK: - delegates
 
 extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         frameCounter += 1
         guard let pb = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        if actionBurstActive {
+            collectActionBurstFrame(pb, pts: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        }
         if frameCounter % 8 == 0 { makeSnapshot(pb) }
         guard analysisEnabled, frameCounter % 6 == 0 else { return }
         let mirrored = connection.isVideoMirrored != (device?.position == .front)
