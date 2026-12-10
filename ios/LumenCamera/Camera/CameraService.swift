@@ -106,6 +106,17 @@ final class CameraService: NSObject {
     private var frameCounter = 0
     private var recordContinuation: CheckedContinuation<URL?, Never>?
 
+    struct SportsBurstResult: Sendable {
+        let frames: [Data]
+        let elapsed: TimeInterval
+    }
+    private var sportsBurstActive = false
+    private var sportsBurstFrames: [Data] = []
+    private var sportsBurstInFlight = 0
+    private var sportsBurstSubmitted = 0
+    private var sportsBurstStartedAt: TimeInterval = 0
+    private var sportsBurstEndContinuation: CheckedContinuation<SportsBurstResult, Never>?
+
     /// When the movie file actually started (CoreMotion's uptime clock), for the gyro log.
     var recordingStartUptime: TimeInterval = 0
     var onLive: ((LiveInfo) -> Void)?
@@ -370,7 +381,9 @@ final class CameraService: NSObject {
         } else {
             guard session.canAddOutput(photoOutput) else { throw CameraError.noDevice }
             session.addOutput(photoOutput)
-            photoOutput.maxPhotoQualityPrioritization = mode == .sportsPhoto ? .speed : .quality
+            // Keep the output ceiling at quality. Sports bursts request balanced
+            // captures, while Fast Capture Prioritization may adapt quality further.
+            photoOutput.maxPhotoQualityPrioritization = .quality
             let dims = device.activeFormat.supportedMaxPhotoDimensions
             if let biggest = dims.max(by: { Self.area($0) < Self.area($1) }) {
                 let twelve = dims.filter { Self.area($0) <= 13_000_000 }
@@ -660,40 +673,105 @@ final class CameraService: NSObject {
         }
     }
 
-    /// SAGI Sports Photo rapid burst: enqueue all processed-photo requests back-to-back
-    /// before saving them. Responsive/fast capture prioritization keeps shutter lag low.
-    func captureRapid(_ settings: [AVCapturePhotoSettings]) async throws -> [[AVCapturePhoto]] {
-        guard !settings.isEmpty else { return [] }
-        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[[AVCapturePhoto]], Error>) in
-            queue.async {
-                self.rotateConnection()
-                var remaining = settings.count
-                var results = Array(repeating: [AVCapturePhoto](), count: settings.count)
-                var firstError: Error?
-                var resumed = false
+    /// SAGI V0.4 Sports Engine.
+    /// Long-press burst uses real still-photo captures. A new request is submitted only
+    /// when AVCapturePhotoOutput reports .ready, so every frame is a distinct photo
+    /// capture instead of a stack of near-simultaneous requests.
+    func beginSportsPhotoBurst() {
+        queue.async {
+            guard self.mode == .sportsPhoto, self.session.isRunning, !self.sportsBurstActive else { return }
+            self.rotateConnection()
+            self.sportsBurstFrames.removeAll(keepingCapacity: true)
+            self.sportsBurstInFlight = 0
+            self.sportsBurstSubmitted = 0
+            self.sportsBurstStartedAt = ProcessInfo.processInfo.systemUptime
+            self.sportsBurstEndContinuation = nil
+            self.sportsBurstActive = true
+            self.submitNextSportsPhotoWhenReady()
+        }
+    }
 
-                for (index, setting) in settings.enumerated() {
-                    let delegate = PhotoDelegate()
-                    delegate.done = { [weak self, weak delegate] photos, error in
-                        guard let self else { return }
-                        self.queue.async {
-                            if let delegate { self.inFlight.remove(delegate) }
-                            results[index] = photos
-                            if firstError == nil { firstError = error }
-                            remaining -= 1
-                            guard remaining == 0, !resumed else { return }
-                            resumed = true
-                            if let firstError {
-                                cont.resume(throwing: firstError)
-                            } else {
-                                cont.resume(returning: results)
-                            }
-                        }
-                    }
-                    self.inFlight.insert(delegate)
-                    self.photoOutput.capturePhoto(with: setting, delegate: delegate)
+    func endSportsPhotoBurst() async -> SportsBurstResult {
+        await withCheckedContinuation { cont in
+            queue.async {
+                self.sportsBurstActive = false
+                if self.sportsBurstInFlight == 0 {
+                    let elapsed = max(0, ProcessInfo.processInfo.systemUptime - self.sportsBurstStartedAt)
+                    let result = SportsBurstResult(frames: self.sportsBurstFrames, elapsed: elapsed)
+                    self.sportsBurstFrames.removeAll(keepingCapacity: true)
+                    cont.resume(returning: result)
+                } else {
+                    self.sportsBurstEndContinuation = cont
                 }
             }
+        }
+    }
+
+    private func finishSportsBurstIfPossible() {
+        guard !sportsBurstActive, sportsBurstInFlight == 0, let cont = sportsBurstEndContinuation else { return }
+        sportsBurstEndContinuation = nil
+        let elapsed = max(0, ProcessInfo.processInfo.systemUptime - sportsBurstStartedAt)
+        let result = SportsBurstResult(frames: sportsBurstFrames, elapsed: elapsed)
+        sportsBurstFrames.removeAll(keepingCapacity: true)
+        cont.resume(returning: result)
+    }
+
+    private func submitNextSportsPhotoWhenReady() {
+        guard sportsBurstActive else { return }
+        // Bound one hold to protect memory; at ~8-10 fps this is several seconds of action.
+        guard sportsBurstSubmitted < 40 else {
+            sportsBurstActive = false
+            finishSportsBurstIfPossible()
+            return
+        }
+        guard session.isRunning else {
+            sportsBurstActive = false
+            finishSportsBurstIfPossible()
+            return
+        }
+        guard photoOutput.captureReadiness == .ready else {
+            queue.asyncAfter(deadline: .now() + 0.010) { [weak self] in
+                self?.submitNextSportsPhotoWhenReady()
+            }
+            return
+        }
+
+        let codec: AVVideoCodecType = photoOutput.availablePhotoCodecTypes.contains(.hevc) ? .hevc : .jpeg
+        let s = AVCapturePhotoSettings(format: [AVVideoCodecKey: codec])
+        let fast = device?.activeFormat.supportedMaxPhotoDimensions
+            .filter { Self.area($0) <= 13_000_000 }
+            .max { Self.area($0) < Self.area($1) }
+        s.maxPhotoDimensions = fast ?? photoOutput.maxPhotoDimensions
+        s.photoQualityPrioritization = .balanced
+        if photoOutput.supportedFlashModes.contains(.off) { s.flashMode = .off }
+
+        sportsBurstSubmitted += 1
+        sportsBurstInFlight += 1
+
+        let delegate = PhotoDelegate()
+        delegate.done = { [weak self, weak delegate] photos, _ in
+            guard let self else { return }
+            self.queue.async {
+                if let delegate { self.inFlight.remove(delegate) }
+                if let photo = photos.first(where: { !$0.isRawPhoto }) ?? photos.first,
+                   let data = photo.fileDataRepresentation() {
+                    self.sportsBurstFrames.append(data)
+                }
+                self.sportsBurstInFlight = max(0, self.sportsBurstInFlight - 1)
+                if self.sportsBurstActive {
+                    self.submitNextSportsPhotoWhenReady()
+                } else {
+                    self.finishSportsBurstIfPossible()
+                }
+            }
+        }
+        inFlight.insert(delegate)
+        photoOutput.capturePhoto(with: s, delegate: delegate)
+
+        // Responsive capture can become ready before processing finishes. Poll readiness
+        // rather than waiting for the delegate to complete.
+        queue.asyncAfter(deadline: .now() + 0.008) { [weak self] in
+            self?.submitNextSportsPhotoWhenReady()
         }
     }
 
