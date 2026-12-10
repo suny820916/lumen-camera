@@ -5,7 +5,7 @@ Lumen core 1.0.0 tests (output: out)
 [alignment]
   textured tiles with exact offset: 95.5% (462/484)
 [burst merge, low light, handheld sub-pixel shake]
-  merged 8 frames, ref=0, mean motion 4.85 px, 570 ms
+  merged 8 frames, ref=0, mean motion 4.85 px, 250 ms
   PSNR single 31.64 dB -> merged 37.04 dB (+5.40 dB)
   + spatial denoise 0.5: 37.77 dB
 [ghosting]
@@ -31,11 +31,11 @@ Lumen core 1.0.0 tests (output: out)
   luma 32.56 -> 39.70 dB (+7.14), chroma 40.10 -> 48.84 dB, sigma est 6.81 (true 6.0), used 91%
   moving object region (must stay like the reference): 32.56 dB single, 32.02 dB merged
   ghost pixels (> 6 sigma) in the moving region: 0 of 10000
-  12MP x 8 frames: 599 ms/frame align+merge, render 445 ms
+  12MP x 8 frames: 413 ms/frame align+merge, render 199 ms
 [portrait]
   background detail 140.6 -> 0.0 (100% removed), subject PSNR 99.0 dB, halo red-blue -34.8 (bg ~ -20), coverage 0.15
-  12MP portrait: 1352 ms
+  12MP portrait: 479 ms
 [performance 12MP]
-  2 threads: add+align+merge 4 frames 6564 ms (1641 ms/frame), finalize 1160 ms, render 5295 ms
+  2 threads: add+align+merge 4 frames 4066 ms (1017 ms/frame), finalize 1437 ms, render 4679 ms
 
 109 checks passed, 0 failed

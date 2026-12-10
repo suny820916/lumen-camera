@@ -1,300 +1,300 @@
-12-10 10:11:54.837  6123  6123 I ImeTracker: app.lumen.camera:37c240b3: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-12-10 10:11:57.370 11300 11300 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:11:57.376 11300 11300 I AndroidRuntime: Using default boot image
-12-10 10:11:57.376 11300 11300 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:11:57.587 11300 11300 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:11:58.770 11300 11300 D AndroidRuntime: Shutting down VM
-12-10 10:12:00.012  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:12:00.091   628  2093 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@65240c4, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:12:02.071 11320 11320 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:02.079 11320 11320 I AndroidRuntime: Using default boot image
-12-10 10:12:02.079 11320 11320 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:02.397 11320 11320 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:03.754 11320 11320 D AndroidRuntime: Shutting down VM
-12-10 10:12:05.298 11339 11339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:05.315 11339 11339 I AndroidRuntime: Using default boot image
-12-10 10:12:05.315 11339 11339 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:05.583 11339 11339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:07.562 11339 11339 D AndroidRuntime: Shutting down VM
-12-10 10:12:08.699  6123  6123 I LumenPerf: state sheet=SETTINGS
-12-10 10:12:08.712   628  2090 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b58bf31, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-10 10:12:11.674 11364 11364 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:11.681 11364 11364 I AndroidRuntime: Using default boot image
-12-10 10:12:11.685 11364 11364 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:12.005 11364 11364 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:13.391 11364 11364 D AndroidRuntime: Shutting down VM
-12-10 10:12:17.180 11390 11390 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:17.185 11390 11390 I AndroidRuntime: Using default boot image
-12-10 10:12:17.186 11390 11390 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:17.432 11390 11390 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:19.178 11390 11390 D AndroidRuntime: Shutting down VM
-12-10 10:12:21.728 11410 11410 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:21.739 11410 11410 I AndroidRuntime: Using default boot image
-12-10 10:12:21.759 11410 11410 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:21.960 11410 11410 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:23.305 11410 11410 D AndroidRuntime: Shutting down VM
-12-10 10:12:27.199 11436 11436 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:27.208 11436 11436 I AndroidRuntime: Using default boot image
-12-10 10:12:27.208 11436 11436 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:27.456 11436 11436 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:28.925 11436 11436 D AndroidRuntime: Shutting down VM
-12-10 10:12:30.281  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 8603KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 9398KB/18MB, paused 170us,1.129ms total 153.746ms
-12-10 10:12:31.648 11456 11456 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:31.653 11456 11456 I AndroidRuntime: Using default boot image
-12-10 10:12:31.654 11456 11456 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:31.858 11456 11456 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:33.046 11456 11456 D AndroidRuntime: Shutting down VM
-12-10 10:12:36.725 11481 11481 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:36.730 11481 11481 I AndroidRuntime: Using default boot image
-12-10 10:12:36.731 11481 11481 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:36.949 11481 11481 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:38.150 11481 11481 D AndroidRuntime: Shutting down VM
-12-10 10:12:40.868 11500 11500 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:40.874 11500 11500 I AndroidRuntime: Using default boot image
-12-10 10:12:40.874 11500 11500 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:41.083 11500 11500 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:42.279 11500 11500 D AndroidRuntime: Shutting down VM
-12-10 10:12:46.027 11525 11525 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:46.039 11525 11525 I AndroidRuntime: Using default boot image
-12-10 10:12:46.039 11525 11525 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:46.422 11525 11525 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:47.778 11525 11525 D AndroidRuntime: Shutting down VM
-12-10 10:12:50.470 11545 11545 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:50.479 11545 11545 I AndroidRuntime: Using default boot image
-12-10 10:12:50.479 11545 11545 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:50.857 11545 11545 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:52.379 11545 11545 D AndroidRuntime: Shutting down VM
-12-10 10:12:56.214 11572 11572 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:12:56.220 11572 11572 I AndroidRuntime: Using default boot image
-12-10 10:12:56.220 11572 11572 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:12:56.399 11572 11572 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:12:57.570 11572 11572 D AndroidRuntime: Shutting down VM
-12-10 10:13:00.116 11593 11593 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:00.134 11593 11593 I AndroidRuntime: Using default boot image
-12-10 10:13:00.134 11593 11593 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:00.290 11593 11593 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:01.639 11593 11593 D AndroidRuntime: Shutting down VM
-12-10 10:13:05.295 11619 11619 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:05.314 11619 11619 I AndroidRuntime: Using default boot image
-12-10 10:13:05.314 11619 11619 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:05.564 11619 11619 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:06.813 11619 11619 D AndroidRuntime: Shutting down VM
-12-10 10:13:09.542 11639 11639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:09.549 11639 11639 I AndroidRuntime: Using default boot image
-12-10 10:13:09.549 11639 11639 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:09.862 11639 11639 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:11.139 11639 11639 D AndroidRuntime: Shutting down VM
-12-10 10:13:15.032 11666 11666 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:15.037 11666 11666 I AndroidRuntime: Using default boot image
-12-10 10:13:15.037 11666 11666 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:15.281 11666 11666 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:16.436 11666 11666 D AndroidRuntime: Shutting down VM
-12-10 10:13:17.882  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 9943KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 9023KB/17MB, paused 473us,3.749ms total 204.561ms
-12-10 10:13:19.114 11686 11686 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:19.121 11686 11686 I AndroidRuntime: Using default boot image
-12-10 10:13:19.121 11686 11686 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:19.398 11686 11686 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:20.553 11686 11686 D AndroidRuntime: Shutting down VM
-12-10 10:13:24.583 11712 11712 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:24.590 11712 11712 I AndroidRuntime: Using default boot image
-12-10 10:13:24.591 11712 11712 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:24.876 11712 11712 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:26.202 11712 11712 D AndroidRuntime: Shutting down VM
-12-10 10:13:28.838 11732 11732 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:28.892 11732 11732 I AndroidRuntime: Using default boot image
-12-10 10:13:28.895 11732 11732 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:29.168 11732 11732 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:30.388 11732 11732 D AndroidRuntime: Shutting down VM
-12-10 10:13:34.079 11758 11758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:34.084 11758 11758 I AndroidRuntime: Using default boot image
-12-10 10:13:34.087 11758 11758 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:34.429 11758 11758 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:35.815 11758 11758 D AndroidRuntime: Shutting down VM
-12-10 10:13:38.518 11777 11777 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:38.532 11777 11777 I AndroidRuntime: Using default boot image
-12-10 10:13:38.537 11777 11777 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:38.824 11777 11777 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:40.129 11777 11777 D AndroidRuntime: Shutting down VM
-12-10 10:13:44.415 11802 11802 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:44.424 11802 11802 I AndroidRuntime: Using default boot image
-12-10 10:13:44.424 11802 11802 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:44.765 11802 11802 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:45.970 11802 11802 D AndroidRuntime: Shutting down VM
-12-10 10:13:48.717 11833 11833 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:48.735 11833 11833 I AndroidRuntime: Using default boot image
-12-10 10:13:48.735 11833 11833 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:49.124 11833 11833 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:50.333 11833 11833 D AndroidRuntime: Shutting down VM
-12-10 10:13:53.032 11854 11854 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:53.079 11854 11854 I AndroidRuntime: Using default boot image
-12-10 10:13:53.079 11854 11854 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:53.278 11854 11854 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:54.513 11854 11854 D AndroidRuntime: Shutting down VM
-12-10 10:13:56.796 11876 11876 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:13:56.800 11876 11876 I AndroidRuntime: Using default boot image
-12-10 10:13:56.801 11876 11876 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:13:57.026 11876 11876 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:13:58.260 11876 11876 D AndroidRuntime: Shutting down VM
-12-10 10:14:00.351 11897 11897 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:00.356 11897 11897 I AndroidRuntime: Using default boot image
-12-10 10:14:00.356 11897 11897 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:00.643 11897 11897 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:01.929 11897 11897 D AndroidRuntime: Shutting down VM
-12-10 10:14:04.013 11918 11918 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:04.018 11918 11918 I AndroidRuntime: Using default boot image
-12-10 10:14:04.018 11918 11918 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:04.195 11918 11918 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:05.354 11918 11918 D AndroidRuntime: Shutting down VM
-12-10 10:14:06.473  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:14:06.542   628  2090 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@508c5aa, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:14:10.121  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1589KB AllocSpace bytes, 56(7448KB) LOS objects, 49% free, 8403KB/16MB, paused 145us,30.938ms total 162.391ms
-12-10 10:14:13.302 11944 11944 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:13.309 11944 11944 I AndroidRuntime: Using default boot image
-12-10 10:14:13.309 11944 11944 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:13.599 11944 11944 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:15.301 11944 11944 D AndroidRuntime: Shutting down VM
-12-10 10:14:16.495  6123  6123 I LumenPerf: state sheet=SETTINGS
-12-10 10:14:16.569   628  1776 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@59baa5f, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-10 10:14:18.414 11965 11965 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:18.427 11965 11965 I AndroidRuntime: Using default boot image
-12-10 10:14:18.427 11965 11965 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:18.681 11965 11965 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:19.962 11965 11965 D AndroidRuntime: Shutting down VM
-12-10 10:14:22.721 11986 11986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:22.741 11986 11986 I AndroidRuntime: Using default boot image
-12-10 10:14:22.741 11986 11986 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:23.138 11986 11986 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:23.835  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1316KB AllocSpace bytes, 52(7072KB) LOS objects, 49% free, 8671KB/16MB, paused 99us,927us total 156.831ms
-12-10 10:14:24.370 11986 11986 D AndroidRuntime: Shutting down VM
-12-10 10:14:26.653 12007 12007 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:26.667 12007 12007 I AndroidRuntime: Using default boot image
-12-10 10:14:26.667 12007 12007 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:26.945 12007 12007 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:28.114 12007 12007 D AndroidRuntime: Shutting down VM
-12-10 10:14:29.218  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:14:29.306   628  2090 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@22e3ce3, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:14:30.725  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1744KB AllocSpace bytes, 56(7448KB) LOS objects, 49% free, 8707KB/17MB, paused 100us,4.982ms total 345.085ms
-12-10 10:14:31.410 12027 12027 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:31.414 12027 12027 I AndroidRuntime: Using default boot image
-12-10 10:14:31.414 12027 12027 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:31.704 12027 12027 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:33.037 12027 12027 D AndroidRuntime: Shutting down VM
-12-10 10:14:34.211  6123  6123 I LumenPerf: state sheet=SETTINGS
-12-10 10:14:34.246   628  1776 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bc866d1, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-10 10:14:36.131 12050 12050 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:36.138 12050 12050 I AndroidRuntime: Using default boot image
-12-10 10:14:36.138 12050 12050 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:36.462 12050 12050 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:37.382  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1552KB AllocSpace bytes, 50(6800KB) LOS objects, 49% free, 8891KB/17MB, paused 114us,2.721ms total 148.972ms
-12-10 10:14:37.650 12050 12050 D AndroidRuntime: Shutting down VM
-12-10 10:14:40.498 12071 12071 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:40.503 12071 12071 I AndroidRuntime: Using default boot image
-12-10 10:14:40.524 12071 12071 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:40.740 12071 12071 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:41.937 12071 12071 D AndroidRuntime: Shutting down VM
-12-10 10:14:43.923  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1752KB AllocSpace bytes, 57(7584KB) LOS objects, 49% free, 8671KB/16MB, paused 207us,13.816ms total 175.736ms
-12-10 10:14:44.529 12092 12092 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:44.534 12092 12092 I AndroidRuntime: Using default boot image
-12-10 10:14:44.534 12092 12092 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:44.799 12092 12092 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:45.954 12092 12092 D AndroidRuntime: Shutting down VM
-12-10 10:14:47.107  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:14:47.178   628  1133 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@69ac735, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:14:49.305 12112 12112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:49.322 12112 12112 I AndroidRuntime: Using default boot image
-12-10 10:14:49.322 12112 12112 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:49.631 12112 12112 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:50.886  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 1624KB AllocSpace bytes, 55(7480KB) LOS objects, 49% free, 8259KB/16MB, paused 165us,1.116ms total 164.507ms
-12-10 10:14:50.905 12112 12112 D AndroidRuntime: Shutting down VM
-12-10 10:14:51.995  6123  6123 I LumenPerf: state sheet=SETTINGS
-12-10 10:14:52.002   628  1509 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3a088b3, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-10 10:14:53.895 12133 12133 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:53.924 12133 12133 I AndroidRuntime: Using default boot image
-12-10 10:14:53.924 12133 12133 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:54.078 12133 12133 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:14:55.360 12133 12133 D AndroidRuntime: Shutting down VM
-12-10 10:14:58.518 12155 12155 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:14:58.541 12155 12155 I AndroidRuntime: Using default boot image
-12-10 10:14:58.541 12155 12155 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:14:58.866 12155 12155 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:00.008 12155 12155 D AndroidRuntime: Shutting down VM
-12-10 10:15:02.525 12176 12176 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:02.543 12176 12176 I AndroidRuntime: Using default boot image
-12-10 10:15:02.543 12176 12176 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:02.857 12176 12176 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:03.971 12176 12176 D AndroidRuntime: Shutting down VM
-12-10 10:15:04.985  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:15:05.031   628  2208 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a994664, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:15:10.481  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e6952d8) locale list changing from [] to [en-US]
-12-10 10:15:10.672  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:15:10.702   628  2090 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:15:10.794  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e6981b8) locale list changing from [] to [en-US]
-12-10 10:15:10.913  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:15:10.914   628  1776 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:15:11.668  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:11.668  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:12.276   628   683 V WindowManager:         {WCT{RemoteToken{95846e2 Task{1178090 #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{9a25687 DefaultTaskDisplayArea@29879191}} leash=Surface(name=Task=8)/@0x9e2cb56 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 720, 1280) epz=Point(720, 1280) d=0 taskParent=-1},
-12-10 10:15:15.193  1283  1307 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.lumen.camera/app.lumen.camera.MainActivity}
-12-10 10:15:15.211  1283  1307 D AlphabeticIndexCompat: computeSectionName: cs: Lumen Camera sectionName: L
-12-10 10:15:15.215  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:15.216  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:17.887 12331 12331 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:17.895 12331 12331 I AndroidRuntime: Using default boot image
-12-10 10:15:17.895 12331 12331 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:18.195 12331 12331 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:20.041 12331 12331 D AndroidRuntime: Shutting down VM
-12-10 10:15:21.154  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e69a418) locale list changing from [] to [en-US]
-12-10 10:15:21.366  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:15:21.373   628  1776 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:15:23.135   628   683 V WindowManager:         {WCT{RemoteToken{95846e2 Task{1178090 #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{9a25687 DefaultTaskDisplayArea@29879191}} leash=Surface(name=Task=8)/@0x9e2cb56 sb=Rect(0, 0 - 720, 1280) eb=Rect(0, 0 - 1600, 2560) epz=Point(1600, 2560) d=0 taskParent=-1},
-12-10 10:15:25.614  1283  1307 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.lumen.camera/app.lumen.camera.MainActivity}
-12-10 10:15:25.732  1283  1307 D AlphabeticIndexCompat: computeSectionName: cs: Lumen Camera sectionName: L
-12-10 10:15:25.791  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:25.810  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:32.771  6123  6127 I pp.lumen.camera: Background concurrent mark compact GC freed 4131KB AllocSpace bytes, 37(4748KB) LOS objects, 49% free, 8375KB/16MB, paused 130us,1.284ms total 152.260ms
-12-10 10:15:34.229 12426 12426 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:34.240 12426 12426 I AndroidRuntime: Using default boot image
-12-10 10:15:34.240 12426 12426 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:34.447 12426 12426 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:36.054 12426 12426 D AndroidRuntime: Shutting down VM
-12-10 10:15:37.590  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e694c98) locale list changing from [] to [en-US]
-12-10 10:15:37.813  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:15:37.818   628  2004 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:15:37.848  6123  6183 I LumenPerf: session mode=PHOTO aspect=3:4 night=false yuv=false raw=false zoom=1.00-1.00 22ms
-12-10 10:15:37.876   628  2112 I WindowManager: finishDrawing of orientation change: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity} 322ms
-12-10 10:15:37.898   628   683 V WindowManager:         {WCT{RemoteToken{95846e2 Task{1178090 #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{9a25687 DefaultTaskDisplayArea@29879191}} leash=Surface(name=Task=8)/@0x9e2cb56 sb=Rect(0, 0 - 1600, 2560) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 r=0->1:0 taskParent=-1},
-12-10 10:15:39.250  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:39.251  1283  1283 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
-12-10 10:15:48.852 12471 12471 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:48.867 12471 12471 I AndroidRuntime: Using default boot image
-12-10 10:15:48.867 12471 12471 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:49.263 12471 12471 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:50.880 12471 12471 D AndroidRuntime: Shutting down VM
-12-10 10:15:52.432 12486 12486 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:52.436 12486 12486 I AndroidRuntime: Using default boot image
-12-10 10:15:52.438 12486 12486 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:52.623 12486 12486 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:15:54.578 12486 12486 D AndroidRuntime: Shutting down VM
-12-10 10:15:55.877  6123  6123 I LumenPerf: state sheet=SETTINGS
-12-10 10:15:55.918   628  2004 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d9bfa91, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-10 10:15:59.082 12511 12511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-10 10:15:59.087 12511 12511 I AndroidRuntime: Using default boot image
-12-10 10:15:59.087 12511 12511 I AndroidRuntime: Leaving lock profiling enabled
-12-10 10:15:59.276 12511 12511 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-10 10:16:00.675 12511 12511 D AndroidRuntime: Shutting down VM
-12-10 10:16:02.170  6123  6123 I LumenPerf: state sheet=NONE
-12-10 10:16:02.253   628  1773 D CoreBackPreview: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@11243fc, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-10 10:16:04.218   628  2093 I WindowManager: finishDrawing of orientation change: Window{863681c u0 app.lumen.camera/app.lumen.camera.MainActivity} 296ms
-12-10 10:16:04.254  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e69b098) locale list changing from [] to [en-US]
-12-10 10:16:04.270  6123  6171 W pp.lumen.camera: Long monitor contention with owner LumenControl (6183) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1729) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 119ms
-12-10 10:16:04.272  6123  6183 I LumenPerf: session mode=PHOTO aspect=3:4 night=false yuv=false raw=false zoom=1.00-1.00 132ms
-12-10 10:16:04.324  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:16:04.370   628  1994 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:16:04.443  6123  6123 I pp.lumen.camera: AssetManager2(0x70181e692d58) locale list changing from [] to [en-US]
-12-10 10:16:04.466  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:16:04.492   628  1994 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:16:05.095  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:16:05.103   628  2093 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:16:05.351  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-10 10:16:05.389   628  2108 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
-12-10 10:16:05.826   628   683 V WindowManager:         {WCT{RemoteToken{95846e2 Task{1178090 #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{9a25687 DefaultTaskDisplayArea@29879191}} leash=Surface(name=Task=8)/@0x9e2cb56 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1080, 2340) epz=Point(1080, 2340) d=0 r=1->0:0 taskParent=-1},
+12-10 10:42:09.597  1715 11079 I MediaProvider: Deleted 0 1 0 0 0 0 0 items on external due to app.lumen.camera
+12-10 10:42:09.698  1715 11079 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Lumen/ASTRO_20261210_103832_797.jpg. Uid: 10216
+12-10 10:42:09.771   655   787 I ImeTracker: app.lumen.camera:5ee68534: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-10 10:42:09.798  6539  6539 I ImeTracker: app.lumen.camera:5ee68534: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-10 10:42:09.858  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-10 10:42:09.869   655  2001 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:42:12.337 11183 11183 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:12.341 11183 11183 I AndroidRuntime: Using default boot image
+12-10 10:42:12.341 11183 11183 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:12.604 11183 11183 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:13.776 11183 11183 D AndroidRuntime: Shutting down VM
+12-10 10:42:14.859  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:42:14.978   655  1986 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@76b502c, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:42:17.113 11202 11202 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:17.124 11202 11202 I AndroidRuntime: Using default boot image
+12-10 10:42:17.127 11202 11202 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:17.345 11202 11202 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:18.898 11202 11202 D AndroidRuntime: Shutting down VM
+12-10 10:42:20.320 11223 11223 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:20.325 11223 11223 I AndroidRuntime: Using default boot image
+12-10 10:42:20.325 11223 11223 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:20.555 11223 11223 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:21.730 11223 11223 D AndroidRuntime: Shutting down VM
+12-10 10:42:22.919  6539  6539 I LumenPerf: state sheet=SETTINGS
+12-10 10:42:22.949   655  2018 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@46afe16, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-10 10:42:25.580 11249 11249 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:25.583 11249 11249 I AndroidRuntime: Using default boot image
+12-10 10:42:25.583 11249 11249 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:25.846 11249 11249 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:26.942 11249 11249 D AndroidRuntime: Shutting down VM
+12-10 10:42:30.554 11275 11275 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:30.559 11275 11275 I AndroidRuntime: Using default boot image
+12-10 10:42:30.560 11275 11275 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:30.837 11275 11275 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:32.059 11275 11275 D AndroidRuntime: Shutting down VM
+12-10 10:42:34.665 11295 11295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:34.679 11295 11295 I AndroidRuntime: Using default boot image
+12-10 10:42:34.680 11295 11295 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:35.043 11295 11295 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:36.271 11295 11295 D AndroidRuntime: Shutting down VM
+12-10 10:42:37.548  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 8459KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 9238KB/18MB, paused 152us,11.565ms total 125.175ms
+12-10 10:42:39.917 11320 11320 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:39.923 11320 11320 I AndroidRuntime: Using default boot image
+12-10 10:42:39.923 11320 11320 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:40.098 11320 11320 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:41.755 11320 11320 D AndroidRuntime: Shutting down VM
+12-10 10:42:44.345 11340 11340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:44.349 11340 11340 I AndroidRuntime: Using default boot image
+12-10 10:42:44.349 11340 11340 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:44.506 11340 11340 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:45.683 11340 11340 D AndroidRuntime: Shutting down VM
+12-10 10:42:49.118 11365 11365 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:49.128 11365 11365 I AndroidRuntime: Using default boot image
+12-10 10:42:49.128 11365 11365 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:49.283 11365 11365 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:50.397 11365 11365 D AndroidRuntime: Shutting down VM
+12-10 10:42:52.865 11384 11384 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:52.876 11384 11384 I AndroidRuntime: Using default boot image
+12-10 10:42:52.876 11384 11384 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:53.067 11384 11384 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:54.156 11384 11384 D AndroidRuntime: Shutting down VM
+12-10 10:42:57.464 11410 11410 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:42:57.473 11410 11410 I AndroidRuntime: Using default boot image
+12-10 10:42:57.482 11410 11410 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:42:57.778 11410 11410 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:42:59.046 11410 11410 D AndroidRuntime: Shutting down VM
+12-10 10:43:01.548 11429 11429 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:01.564 11429 11429 I AndroidRuntime: Using default boot image
+12-10 10:43:01.564 11429 11429 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:01.765 11429 11429 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:02.955 11429 11429 D AndroidRuntime: Shutting down VM
+12-10 10:43:06.769 11489 11489 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:06.772 11489 11489 I AndroidRuntime: Using default boot image
+12-10 10:43:06.772 11489 11489 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:06.950 11489 11489 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:08.138 11489 11489 D AndroidRuntime: Shutting down VM
+12-10 10:43:10.725 11516 11516 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:10.730 11516 11516 I AndroidRuntime: Using default boot image
+12-10 10:43:10.730 11516 11516 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:10.942 11516 11516 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:12.065 11516 11516 D AndroidRuntime: Shutting down VM
+12-10 10:43:15.709 11542 11542 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:15.723 11542 11542 I AndroidRuntime: Using default boot image
+12-10 10:43:15.723 11542 11542 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:15.925 11542 11542 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:17.111 11542 11542 D AndroidRuntime: Shutting down VM
+12-10 10:43:19.531 11561 11561 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:19.536 11561 11561 I AndroidRuntime: Using default boot image
+12-10 10:43:19.536 11561 11561 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:19.716 11561 11561 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:20.943  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 9725KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8807KB/17MB, paused 111us,25.307ms total 92.429ms
+12-10 10:43:20.952 11561 11561 D AndroidRuntime: Shutting down VM
+12-10 10:43:24.616 11586 11586 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:24.619 11586 11586 I AndroidRuntime: Using default boot image
+12-10 10:43:24.619 11586 11586 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:24.788 11586 11586 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:25.937 11586 11586 D AndroidRuntime: Shutting down VM
+12-10 10:43:28.555 11605 11605 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:28.558 11605 11605 I AndroidRuntime: Using default boot image
+12-10 10:43:28.558 11605 11605 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:28.729 11605 11605 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:29.875 11605 11605 D AndroidRuntime: Shutting down VM
+12-10 10:43:33.371 11631 11631 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:33.375 11631 11631 I AndroidRuntime: Using default boot image
+12-10 10:43:33.375 11631 11631 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:33.538 11631 11631 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:34.749 11631 11631 D AndroidRuntime: Shutting down VM
+12-10 10:43:37.134 11650 11650 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:37.139 11650 11650 I AndroidRuntime: Using default boot image
+12-10 10:43:37.139 11650 11650 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:37.327 11650 11650 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:38.454 11650 11650 D AndroidRuntime: Shutting down VM
+12-10 10:43:42.161 11675 11675 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:42.172 11675 11675 I AndroidRuntime: Using default boot image
+12-10 10:43:42.172 11675 11675 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:42.314 11675 11675 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:43.471 11675 11675 D AndroidRuntime: Shutting down VM
+12-10 10:43:45.882 11694 11694 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:45.893 11694 11694 I AndroidRuntime: Using default boot image
+12-10 10:43:45.893 11694 11694 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:46.119 11694 11694 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:47.222 11694 11694 D AndroidRuntime: Shutting down VM
+12-10 10:43:50.604 11719 11719 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:50.621 11719 11719 I AndroidRuntime: Using default boot image
+12-10 10:43:50.621 11719 11719 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:50.935 11719 11719 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:52.137 11719 11719 D AndroidRuntime: Shutting down VM
+12-10 10:43:54.693 11738 11738 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:54.712 11738 11738 I AndroidRuntime: Using default boot image
+12-10 10:43:54.712 11738 11738 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:54.907 11738 11738 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:55.995 11738 11738 D AndroidRuntime: Shutting down VM
+12-10 10:43:58.468 11759 11759 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:43:58.481 11759 11759 I AndroidRuntime: Using default boot image
+12-10 10:43:58.481 11759 11759 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:43:58.780 11759 11759 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:43:59.969 11759 11759 D AndroidRuntime: Shutting down VM
+12-10 10:44:01.865 11781 11781 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:01.876 11781 11781 I AndroidRuntime: Using default boot image
+12-10 10:44:01.876 11781 11781 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:02.074 11781 11781 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:03.296 11781 11781 D AndroidRuntime: Shutting down VM
+12-10 10:44:05.242 11802 11802 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:05.256 11802 11802 I AndroidRuntime: Using default boot image
+12-10 10:44:05.256 11802 11802 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:05.443 11802 11802 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:06.574 11802 11802 D AndroidRuntime: Shutting down VM
+12-10 10:44:08.415 11823 11823 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:08.419 11823 11823 I AndroidRuntime: Using default boot image
+12-10 10:44:08.420 11823 11823 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:08.655 11823 11823 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:09.821 11823 11823 D AndroidRuntime: Shutting down VM
+12-10 10:44:10.820  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:44:10.873   655  1965 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a31fbd6, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:44:13.528  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 2137KB AllocSpace bytes, 52(6736KB) LOS objects, 49% free, 8211KB/16MB, paused 84us,1.160ms total 161.342ms
+12-10 10:44:16.913 11849 11849 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:16.947 11849 11849 I AndroidRuntime: Using default boot image
+12-10 10:44:16.947 11849 11849 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:17.102 11849 11849 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:18.423 11849 11849 D AndroidRuntime: Shutting down VM
+12-10 10:44:19.388  6539  6539 I LumenPerf: state sheet=SETTINGS
+12-10 10:44:19.401   655  1884 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@71625e5, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-10 10:44:21.180 11870 11870 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:21.192 11870 11870 I AndroidRuntime: Using default boot image
+12-10 10:44:21.193 11870 11870 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:21.422 11870 11870 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:22.670 11870 11870 D AndroidRuntime: Shutting down VM
+12-10 10:44:25.313 11890 11890 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:25.318 11890 11890 I AndroidRuntime: Using default boot image
+12-10 10:44:25.318 11890 11890 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:25.609 11890 11890 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:26.309  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 1100KB AllocSpace bytes, 53(7208KB) LOS objects, 49% free, 8531KB/16MB, paused 101us,1.306ms total 101.409ms
+12-10 10:44:26.960 11890 11890 D AndroidRuntime: Shutting down VM
+12-10 10:44:29.309 11910 11910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:29.312 11910 11910 I AndroidRuntime: Using default boot image
+12-10 10:44:29.312 11910 11910 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:29.478 11910 11910 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:30.641 11910 11910 D AndroidRuntime: Shutting down VM
+12-10 10:44:31.762  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:44:31.793   655  2001 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1c07709, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:44:33.984 11929 11929 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:33.988 11929 11929 I AndroidRuntime: Using default boot image
+12-10 10:44:33.988 11929 11929 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:34.192 11929 11929 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:35.857 11929 11929 D AndroidRuntime: Shutting down VM
+12-10 10:44:36.876  6539  6539 I LumenPerf: state sheet=SETTINGS
+12-10 10:44:36.888   655  1884 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4a03d7d, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-10 10:44:38.649 11952 11952 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:38.673 11952 11952 I AndroidRuntime: Using default boot image
+12-10 10:44:38.673 11952 11952 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:38.864 11952 11952 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:40.015 11952 11952 D AndroidRuntime: Shutting down VM
+12-10 10:44:42.832 11974 11974 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:42.836 11974 11974 I AndroidRuntime: Using default boot image
+12-10 10:44:42.839 11974 11974 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:43.039 11974 11974 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:44.238 11974 11974 D AndroidRuntime: Shutting down VM
+12-10 10:44:46.448 11994 11994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:46.457 11994 11994 I AndroidRuntime: Using default boot image
+12-10 10:44:46.457 11994 11994 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:46.739 11994 11994 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:47.996 11994 11994 D AndroidRuntime: Shutting down VM
+12-10 10:44:49.041  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:44:49.104   655  1965 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@92e3e5d, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:44:51.131 12013 12013 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:51.145 12013 12013 I AndroidRuntime: Using default boot image
+12-10 10:44:51.145 12013 12013 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:51.432 12013 12013 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:51.941  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 1513KB AllocSpace bytes, 58(7720KB) LOS objects, 49% free, 8403KB/16MB, paused 94us,1.205ms total 112.442ms
+12-10 10:44:52.723 12013 12013 D AndroidRuntime: Shutting down VM
+12-10 10:44:53.757  6539  6539 I LumenPerf: state sheet=SETTINGS
+12-10 10:44:53.766   655  1083 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@aabfd1b, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-10 10:44:55.530 12034 12034 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:55.534 12034 12034 I AndroidRuntime: Using default boot image
+12-10 10:44:55.534 12034 12034 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:55.753 12034 12034 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:44:56.991 12034 12034 D AndroidRuntime: Shutting down VM
+12-10 10:44:59.711 12056 12056 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:44:59.716 12056 12056 I AndroidRuntime: Using default boot image
+12-10 10:44:59.717 12056 12056 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:44:59.932 12056 12056 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:01.057 12056 12056 D AndroidRuntime: Shutting down VM
+12-10 10:45:03.201 12077 12077 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:03.208 12077 12077 I AndroidRuntime: Using default boot image
+12-10 10:45:03.210 12077 12077 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:03.345 12077 12077 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:04.570 12077 12077 D AndroidRuntime: Shutting down VM
+12-10 10:45:05.600  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:45:05.662   655  2001 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9c108f5, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:45:09.710  6539  6539 I pp.lumen.camera: AssetManager2(0x78b1db3849f8) locale list changing from [] to [en-US]
+12-10 10:45:09.855  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:09.856   655  1990 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:10.033  6539  6539 I pp.lumen.camera: AssetManager2(0x78b1db382478) locale list changing from [] to [en-US]
+12-10 10:45:10.248  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:10.258   655  2001 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:10.990  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:11.002  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:11.457   655   684 V WindowManager:         {WCT{RemoteToken{378f523 Task{86fc29e #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{a3cd302 DefaultTaskDisplayArea@96318929}} leash=Surface(name=Task=8)/@0xbc0ced7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 720, 1280) epz=Point(720, 1280) d=0 taskParent=-1},
+12-10 10:45:13.302  1305  1354 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.lumen.camera/app.lumen.camera.MainActivity}
+12-10 10:45:13.320  1305  1354 D AlphabeticIndexCompat: computeSectionName: cs: Lumen Camera sectionName: L
+12-10 10:45:13.322  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:13.332  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:16.436 12241 12241 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:16.442 12241 12241 I AndroidRuntime: Using default boot image
+12-10 10:45:16.442 12241 12241 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:16.713 12241 12241 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:18.235 12241 12241 D AndroidRuntime: Shutting down VM
+12-10 10:45:19.339  6539  6539 I pp.lumen.camera: AssetManager2(0x78b1db3794b8) locale list changing from [] to [en-US]
+12-10 10:45:19.502  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:19.503   655  1083 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:20.642   655   684 V WindowManager:         {WCT{RemoteToken{378f523 Task{86fc29e #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{a3cd302 DefaultTaskDisplayArea@96318929}} leash=Surface(name=Task=8)/@0xbc0ced7 sb=Rect(0, 0 - 720, 1280) eb=Rect(0, 0 - 1600, 2560) epz=Point(1600, 2560) d=0 taskParent=-1},
+12-10 10:45:22.434  1305  1354 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.lumen.camera/app.lumen.camera.MainActivity}
+12-10 10:45:22.454  1305  1354 D AlphabeticIndexCompat: computeSectionName: cs: Lumen Camera sectionName: L
+12-10 10:45:22.469  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:22.484  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:30.726 12314 12314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:30.821 12314 12314 I AndroidRuntime: Using default boot image
+12-10 10:45:30.821 12314 12314 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:31.072 12314 12314 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:32.595 12314 12314 D AndroidRuntime: Shutting down VM
+12-10 10:45:32.703  6539  6545 I pp.lumen.camera: Background concurrent mark compact GC freed 4309KB AllocSpace bytes, 35(4476KB) LOS objects, 49% free, 8535KB/16MB, paused 3.555ms,2.674ms total 253.454ms
+12-10 10:45:34.181  6539  6539 I pp.lumen.camera: AssetManager2(0x78b1db382478) locale list changing from [] to [en-US]
+12-10 10:45:34.205  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:34.206   655  1700 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:34.400   655  2018 I WindowManager: finishDrawing of orientation change: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity} 271ms
+12-10 10:45:34.458   655   684 V WindowManager:         {WCT{RemoteToken{378f523 Task{86fc29e #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{a3cd302 DefaultTaskDisplayArea@96318929}} leash=Surface(name=Task=8)/@0xbc0ced7 sb=Rect(0, 0 - 1600, 2560) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 r=0->1:0 taskParent=-1},
+12-10 10:45:34.576  6539  6574 I LumenPerf: session mode=PHOTO aspect=3:4 night=false yuv=false raw=false zoom=1.00-1.00 221ms
+12-10 10:45:34.809  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:34.809  1305  1305 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: Lumen Camera
+12-10 10:45:43.957 12359 12359 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:43.961 12359 12359 I AndroidRuntime: Using default boot image
+12-10 10:45:43.961 12359 12359 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:44.248 12359 12359 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:45.676 12359 12359 D AndroidRuntime: Shutting down VM
+12-10 10:45:46.863 12374 12374 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:46.867 12374 12374 I AndroidRuntime: Using default boot image
+12-10 10:45:46.867 12374 12374 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:47.076 12374 12374 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:48.718 12374 12374 D AndroidRuntime: Shutting down VM
+12-10 10:45:49.893  6539  6539 I LumenPerf: state sheet=SETTINGS
+12-10 10:45:49.936   655  1837 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ff56007, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-10 10:45:53.056 12399 12399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:45:53.060 12399 12399 I AndroidRuntime: Using default boot image
+12-10 10:45:53.060 12399 12399 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:45:53.311 12399 12399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:45:54.586 12399 12399 D AndroidRuntime: Shutting down VM
+12-10 10:45:55.692  6539  6539 I LumenPerf: state sheet=NONE
+12-10 10:45:55.769   655  1083 D CoreBackPreview: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e316d15, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:45:57.642  6539  6539 I pp.lumen.camera: AssetManager2(0x78b1db29bcf8) locale list changing from [] to [en-US]
+12-10 10:45:57.650   655  2001 I WindowManager: finishDrawing of orientation change: Window{39f3f58 u0 app.lumen.camera/app.lumen.camera.MainActivity} 268ms
+12-10 10:45:57.690  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:57.692   655  1965 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:57.721  6539  6574 I LumenPerf: session mode=PHOTO aspect=3:4 night=false yuv=false raw=false zoom=1.00-1.00 162ms
+12-10 10:45:57.770  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:57.778   655  1700 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:57.848  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:57.905   655  1965 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:58.371  1557  1557 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=app.lumen.camera, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 10:45:58.375   655  2053 W PackageConfigPersister: App-specific configuration not found for packageName: app.lumen.camera and userId: 0
+12-10 10:45:58.875   655   684 V WindowManager:         {WCT{RemoteToken{378f523 Task{86fc29e #8 type=standard A=10216:app.lumen.camera}}} m=CHANGE f=NONE p=WCT{RemoteToken{a3cd302 DefaultTaskDisplayArea@96318929}} leash=Surface(name=Task=8)/@0xbc0ced7 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1080, 2340) epz=Point(1080, 2340) d=0 r=1->0:0 taskParent=-1},
