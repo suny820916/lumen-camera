@@ -248,7 +248,7 @@ struct CameraScreen: View {
                     StatusPill(text: "\(v.fps)", label: "Video frame rate") { vm.cycleVideoFps() }
                 }
             } else if vm.mode == .sportsPhoto {
-                StatusPill(text: "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · ×\(vm.sportsPreset.burstFrames)",
+                StatusPill(text: "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · 点按×\(vm.sportsPreset.burstFrames) / 长按极速",
                            active: true, label: "Sports photo preset")
             } else if vm.mode == .portrait {
                 StatusPill(text: String(format: "ƒ %.1f", vm.settings.portraitAperture), active: vm.quick == .aperture,
@@ -384,6 +384,7 @@ struct CameraScreen: View {
                        countdown: vm.countdown, thumbnail: vm.thumbnail, rotation: rotation, flipEnabled: vm.canFlip,
                        height: height,
                        onShutter: { vm.shutter() },
+                       onSportsFastBurst: vm.mode == .sportsPhoto ? { vm.sportsFastBurst() } : nil,
                        onGallery: { vm.sheet = .gallery },
                        onFlip: flip)
     }
