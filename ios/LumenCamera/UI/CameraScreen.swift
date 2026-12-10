@@ -341,6 +341,9 @@ struct CameraScreen: View {
             if vm.mode == .sportsPhoto && !vm.controlsOpen {
                 SportsPhotoBar(vm: vm).transition(.opacity)
             }
+            if vm.mode == .matchVideo && !vm.controlsOpen && !vm.recording {
+                MatchVideoBar(vm: vm).transition(.opacity)
+            }
             if vm.mode.isPro, let cfg = vm.config, !vm.controlsOpen {
                 ProPanel(vm: vm, config: cfg).transition(.opacity)
             }
@@ -375,7 +378,9 @@ struct CameraScreen: View {
     }
 
     private func shutterCluster(vertical: Bool, height: CGFloat) -> some View {
-        ShutterCluster(vertical: vertical, mode: vm.mode, recording: vm.recording, busy: vm.busy, progress: vm.progress,
+        ShutterCluster(vertical: vertical, mode: vm.mode, recording: vm.recording,
+                       busy: vm.busy || (vm.footballMetering && (vm.mode == .sportsPhoto || vm.mode == .matchVideo)),
+                       progress: vm.progress,
                        countdown: vm.countdown, thumbnail: vm.thumbnail, rotation: rotation, flipEnabled: vm.canFlip,
                        height: height,
                        onShutter: { vm.shutter() },
@@ -494,6 +499,57 @@ struct CameraScreen: View {
             }
         }
         .padding(.bottom, 4)
+    }
+}
+
+// MARK: - SAGI Match Video
+
+struct MatchVideoBar: View {
+    @ObservedObject var vm: CameraViewModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                vm.selectMatchExposureMode(.autoProtect)
+            } label: {
+                Text("自动防爆")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(vm.matchExposureMode == .autoProtect ? Color.black : Color.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(vm.matchExposureMode == .autoProtect ? LumenColors.accent : Color.black.opacity(0.42)))
+            }
+            Button {
+                vm.selectMatchExposureMode(.nd180)
+            } label: {
+                Text("ND 180°")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(vm.matchExposureMode == .nd180 ? Color.black : Color.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(vm.matchExposureMode == .nd180 ? LumenColors.accent : Color.black.opacity(0.42)))
+            }
+            Button {
+                vm.toggleMatchWBLock()
+            } label: {
+                Text(vm.matchWBLock ? "WB锁" : "AWB")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(vm.matchWBLock ? Color.black : Color.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(vm.matchWBLock ? LumenColors.accent : Color.black.opacity(0.42)))
+            }
+            Button {
+                vm.remeasureFootballExposure()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Color.black.opacity(0.42)))
+            }
+            .accessibilityLabel("重新测光")
+        }
+        .buttonStyle(PressableStyle())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
     }
 }
 
