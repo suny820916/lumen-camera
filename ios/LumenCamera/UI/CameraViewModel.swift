@@ -1184,7 +1184,11 @@ final class CameraViewModel: ObservableObject {
                 portraitCtx.settings.saveRaw = false
                 busyText = "阵容照片"
                 let captured = try await pipeline.apple(ctx: portraitCtx, flash: .off, mode: .preMatchPhoto, aperture: 0)
-                out = CaptureOutput(thumbnail: captured.thumbnail, preview: captured.preview, message: "阵容照片 · 2× · 已保存")
+                out = CaptureOutput(
+                    thumbnail: captured.thumbnail,
+                    preview: captured.preview,
+                    message: "阵容照片 · 2× · \(captured.message)"
+                )
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
