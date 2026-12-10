@@ -46,6 +46,13 @@ enum MatchExposureMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum PreMatchClipLength: Int, CaseIterable, Identifiable {
+    case three = 3
+    case five = 5
+    var id: Int { rawValue }
+    var label: String { "\(rawValue)秒" }
+}
+
 enum Sheet: String, Identifiable {
     case settings, hardware, more, presets, gallery
     var id: String { rawValue }
@@ -77,7 +84,7 @@ final class CancelFlag: @unchecked Sendable {
 
 @MainActor
 final class CameraViewModel: ObservableObject {
-    static let modes: [CaptureMode] = [.photo, .sportsPhoto, .video, .matchVideo, .pro, .proVideo, .portrait, .astro]
+    static let modes: [CaptureMode] = [.photo, .sportsPhoto, .preMatchPhoto, .preMatchVideo, .video, .matchVideo, .pro, .proVideo, .portrait, .astro]
 
     // ---- state -------------------------------------------------------------------------
     @Published var ready = false
@@ -96,6 +103,9 @@ final class CameraViewModel: ObservableObject {
     @Published var sportsPreset: SportsPhotoPreset = .shot
     @Published var matchExposureMode: MatchExposureMode = .autoProtect
     @Published var matchWBLock = true
+    @Published var preMatchClipLength: PreMatchClipLength = .three
+    @Published var preMatchExposureLocked = false
+    @Published var preMatchMetering = false
     @Published var live = LiveInfo()
     @Published var recording = false
     @Published var recordSeconds = 0
@@ -150,7 +160,10 @@ final class CameraViewModel: ObservableObject {
     private var focusEpoch = 0
     private var pendingSportsPresetApply = false
     private var pendingMatchPresetApply = false
+    private var pendingPreMatchApply = false
     private var exposureMeterTask: Task<Void, Never>?
+    private var preMatchMeterTask: Task<Void, Never>?
+    private var preMatchStopTask: Task<Void, Never>?
 
     private var usesPhysicalLens: Bool { !front && !mode.isVideo && mode != .portrait }
     private var currentLens: Lens? { lenses.first { $0.id == currentLensID } ?? lenses.first }
@@ -251,9 +264,9 @@ final class CameraViewModel: ObservableObject {
         switch mode {
         case .video:
             return CameraService.backVirtual() ?? currentLens?.device
-        case .proVideo, .matchVideo:
-            // SAGI: Pro Video and Match Video use the physical 1× wide camera so
-            // AVFoundation exposes custom ISO/shutter control on iPhone 16 Pro.
+        case .proVideo, .matchVideo, .preMatchVideo:
+            // SAGI: Pro Video, Match Video and PRE-MATCH VIDEO use the physical wide camera
+            // so exposure/WB/zoom remain consistent across a player lineup.
             return lenses.first { $0.device.deviceType == .builtInWideAngleCamera }?.device
                 ?? currentLens?.device
                 ?? CameraService.backVirtual()
@@ -265,7 +278,7 @@ final class CameraViewModel: ObservableObject {
     }
 
     private func pickVideoMode(_ modes: [VideoModeOption]) -> VideoModeOption? {
-        if mode == .matchVideo {
+        if mode == .matchVideo || mode == .preMatchVideo {
             return modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 50 }
                 ?? modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 60 }
                 ?? modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 30 }
@@ -293,7 +306,16 @@ final class CameraViewModel: ObservableObject {
             : CameraService.virtualZoomStops(device, digital: !front && mode != .portrait)
         zoomStops = stops
         if resetZoom {
-            if usesPhysicalLens {
+            if mode == .preMatchPhoto {
+                let wide = lenses.first { $0.device.deviceType == .builtInWideAngleCamera }
+                let maxZoom = wide?.device.maxAvailableVideoZoomFactor ?? 1
+                controls.zoom = min(2, maxZoom)
+                zoomFactor = controls.zoom
+            } else if mode == .preMatchVideo {
+                let two = stops.min { abs($0.factor - 2) < abs($1.factor - 2) }
+                controls.zoom = two?.deviceZoom ?? min(2, device.maxAvailableVideoZoomFactor)
+                zoomFactor = two?.factor ?? min(2, device.maxAvailableVideoZoomFactor)
+            } else if usesPhysicalLens {
                 controls.zoom = 1
                 zoomFactor = currentLens?.factor ?? 1
             } else {
@@ -322,6 +344,10 @@ final class CameraViewModel: ObservableObject {
                     if self.pendingMatchPresetApply && mode == .matchVideo {
                         self.pendingMatchPresetApply = false
                         self.applyMatchVideoExposure()
+                    }
+                    if self.pendingPreMatchApply && (mode == .preMatchPhoto || mode == .preMatchVideo) {
+                        self.pendingPreMatchApply = false
+                        self.preparePreMatchMedia()
                     }
                     if st.photoEngine == .proRAW && !result.proRAW && !mode.isVideo {
                         self.toast("Apple ProRAW is not offered by this camera")
@@ -457,7 +483,7 @@ final class CameraViewModel: ObservableObject {
             controls.tint = 0
             controls.ev = 0
         }
-        if m == .sportsPhoto || m == .matchVideo {
+        if m == .sportsPhoto || m == .matchVideo || m == .preMatchPhoto || m == .preMatchVideo {
             front = false
             currentLensID = lenses.first { $0.device.deviceType == .builtInWideAngleCamera }?.id ?? currentLensID
             controls.iso = nil
@@ -468,10 +494,17 @@ final class CameraViewModel: ObservableObject {
             controls.ev = 0
             pendingSportsPresetApply = m == .sportsPhoto
             pendingMatchPresetApply = m == .matchVideo
+            pendingPreMatchApply = m == .preMatchPhoto || m == .preMatchVideo
+        }
+        if m != .preMatchPhoto && m != .preMatchVideo {
+            preMatchMeterTask?.cancel()
+            preMatchMetering = false
+            preMatchExposureLocked = false
         }
         if m == .astro && front { front = false }
         if flash == .torch && !m.isVideo { flash = .off }
-        reconfigure(resetZoom: wasPhysical != usesPhysicalLens || m == .portrait || m == .sportsPhoto || m == .matchVideo)
+        reconfigure(resetZoom: wasPhysical != usesPhysicalLens || m == .portrait || m == .sportsPhoto || m == .matchVideo ||
+                    m == .preMatchPhoto || m == .preMatchVideo)
     }
 
     func selectSportsPreset(_ preset: SportsPhotoPreset) {
@@ -694,6 +727,83 @@ final class CameraViewModel: ObservableObject {
         let fps = selectedVideo?.fps ?? 50
         let preferred = min(max(1.0 / (Double(fps) * 2.0), cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
         beginSceneMetering(preferredShutter: preferred, fps: fps)
+    }
+
+    func setPreMatchClipLength(_ length: PreMatchClipLength) {
+        guard mode == .preMatchVideo, !recording else { return }
+        preMatchClipLength = length
+        Haptics.tick()
+    }
+
+    func remeasurePreMatchMedia() {
+        guard mode == .preMatchPhoto || mode == .preMatchVideo, !recording else { return }
+        preparePreMatchMedia()
+    }
+
+    private func preparePreMatchMedia() {
+        guard mode == .preMatchPhoto || mode == .preMatchVideo else { return }
+        preMatchMeterTask?.cancel()
+        preMatchMetering = true
+        preMatchExposureLocked = false
+
+        var auto = controls
+        auto.iso = nil
+        auto.shutter = nil
+        auto.lens = nil
+        auto.kelvin = nil
+        auto.tint = 0
+        auto.ev = 0
+        if mode == .preMatchPhoto {
+            auto.zoom = min(2, service.device?.maxAvailableVideoZoomFactor ?? 2)
+            zoomFactor = auto.zoom
+        }
+        setControls(auto)
+        service.unlockAutoExposureAndWhiteBalance()
+        toast("PRE-MATCH · 测光与白平衡…")
+
+        preMatchMeterTask = Task { [weak self] in
+            guard let self else { return }
+            // Give AE/AWB enough time to settle on the fixed lineup position.
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard !Task.isCancelled, self.mode == .preMatchPhoto || self.mode == .preMatchVideo else { return }
+
+            if self.mode == .preMatchVideo, let cfg = self.config, cfg.customExposure {
+                let fps = self.selectedVideo?.fps ?? 50
+                let targetShutter = min(max(1.0 / (Double(fps) * 2.0), cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+                let autoISO = self.live.iso > 0 ? self.live.iso : cfg.isoRange.lowerBound
+                let autoShutter = self.live.shutter > 0 ? self.live.shutter : targetShutter
+                let sceneExposure = max(Double(autoISO) * autoShutter, 1e-9)
+                var iso = Float(sceneExposure / max(targetShutter, 1e-9))
+                var shutter = targetShutter
+
+                if iso < cfg.isoRange.lowerBound {
+                    iso = cfg.isoRange.lowerBound
+                    shutter = min(max(sceneExposure / Double(iso), cfg.shutterRange.lowerBound), targetShutter)
+                } else if iso > cfg.isoRange.upperBound {
+                    iso = cfg.isoRange.upperBound
+                    shutter = min(max(sceneExposure / Double(iso), targetShutter), cfg.shutterRange.upperBound)
+                }
+
+                var locked = self.controls
+                locked.iso = iso
+                locked.shutter = shutter
+                locked.lens = nil
+                locked.kelvin = self.live.kelvin > 0 ? self.live.kelvin : nil
+                locked.tint = 0
+                self.setControls(locked)
+            } else {
+                self.service.lockAutoExposureAndWhiteBalance()
+            }
+
+            self.preMatchMetering = false
+            self.preMatchExposureLocked = true
+            if self.mode == .preMatchPhoto {
+                self.toast("阵容照片 · 2× · 曝光/WB已锁")
+            } else {
+                let fps = self.selectedVideo?.fps ?? 50
+                self.toast("阵容视频 · 4K\(fps) · 1/\(fps * 2) · WB已锁")
+            }
+        }
     }
 
     func swipeMode(_ dir: Int) {
@@ -1044,6 +1154,13 @@ final class CameraViewModel: ObservableObject {
                 sportsCtx.settings.maxResolution = false
                 busyText = "\(sportsPreset.rawValue) · 单张"
                 out = try await pipeline.apple(ctx: sportsCtx, flash: .off, mode: .sportsPhoto, aperture: 0)
+            case .preMatchPhoto:
+                var portraitCtx = ctx
+                portraitCtx.settings.photoEngine = .apple
+                portraitCtx.settings.saveRaw = false
+                busyText = "阵容照片"
+                let captured = try await pipeline.apple(ctx: portraitCtx, flash: .off, mode: .preMatchPhoto, aperture: 0)
+                out = CaptureOutput(thumbnail: captured.thumbnail, preview: captured.preview, message: "阵容照片 · 2× · 已保存")
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
@@ -1091,7 +1208,8 @@ final class CameraViewModel: ObservableObject {
         guard let vmode = selectedVideo ?? videoModes.first else { toast("No video format"); return }
         let f = DateFormatter()
         f.dateFormat = "yyyyMMdd_HHmmss"
-        let base = "VID_\(f.string(from: Date()))"
+        let prefix = mode == .preMatchVideo ? "PREMATCH" : "VID"
+        let base = "\(prefix)_\(f.string(from: Date()))"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(base).mov")
         let st = settings
         let bitrate = st.bitrateMbps > 0 ? st.bitrateMbps * 1_000_000 : autoBitrate(vmode, st.videoCodec)
@@ -1115,6 +1233,15 @@ final class CameraViewModel: ObservableObject {
                     self.recordTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
                         Task { @MainActor in self?.recordSeconds += 1 }
                     }
+                    self.preMatchStopTask?.cancel()
+                    if self.mode == .preMatchVideo {
+                        let seconds = self.preMatchClipLength.rawValue
+                        self.preMatchStopTask = Task { [weak self] in
+                            try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+                            guard !Task.isCancelled, let self, self.recording, self.mode == .preMatchVideo else { return }
+                            self.stopRecording()
+                        }
+                    }
                     let rate = self.config?.bitrateControl == true && st.videoCodec != .proRes422HQ && !st.videoCodec.isProResRAW
                         ? " · \(bitrate / 1_000_000) Mb/s" : ""
                     self.toast("\(vmode.label) · \(st.videoCodec.rawValue)\(rate) · \(st.videoColor.rawValue)")
@@ -1129,6 +1256,8 @@ final class CameraViewModel: ObservableObject {
     }
 
     private func stopRecording() {
+        preMatchStopTask?.cancel()
+        preMatchStopTask = nil
         Haptics.confirm()
         if gyroRecording { gyro.stop(); gyroRecording = false }
         recordTimer?.invalidate()
