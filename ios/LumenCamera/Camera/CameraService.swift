@@ -389,7 +389,7 @@ final class CameraService: NSObject {
             if let biggest = dims.max(by: { Self.area($0) < Self.area($1) }) {
                 let twelve = dims.filter { Self.area($0) <= 13_000_000 }
                     .max(by: { Self.area($0) < Self.area($1) })
-                photoOutput.maxPhotoDimensions = settings.maxResolution ? biggest : (twelve ?? biggest)
+                photoOutput.maxPhotoDimensions = (mode == .preMatchPhoto || settings.maxResolution) ? biggest : (twelve ?? biggest)
             }
             photoOutput.isAppleProRAWEnabled = settings.photoEngine == .proRAW && photoOutput.isAppleProRAWSupported
             if mode == .portrait {
