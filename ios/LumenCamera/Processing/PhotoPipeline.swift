@@ -281,16 +281,17 @@ final class PhotoPipeline {
         return Self.outputFromEncoded(data, message: label)
     }
 
-    /// Finalizes a V0.4 readiness-driven still-photo burst.
-    /// All frames are genuine AVCapturePhotoOutput results. We score sharpness locally,
-    /// batch-save the complete sequence, and return the sharpest frame as the preview.
+    /// SAGI V0.6 SPORTS BEST.
+    /// Keeps every real still-photo frame, but ranks the burst using a composite of
+    /// sharpness, exposure stability, clipping and local contrast. BEST/PICK markers
+    /// are stored against the PhotoKit asset IDs so the in-app gallery can surface them.
     func finishSportsBurst(ctx: ShotContext, frames: [Data], elapsed: TimeInterval) async throws -> CaptureOutput {
         guard !frames.isEmpty else { throw CameraError.captureFailed("sports burst delivered no photo") }
 
         var prepared: [(data: Data, uti: UTType)] = []
-        var scores: [Double] = []
+        var metrics: [SportsFrameMetrics] = []
         prepared.reserveCapacity(frames.count)
-        scores.reserveCapacity(frames.count)
+        metrics.reserveCapacity(frames.count)
 
         for data in frames {
             let encoded: Data
@@ -301,18 +302,65 @@ final class PhotoPipeline {
                 encoded = data
             }
             prepared.append((encoded, Self.encodedType(encoded)))
-            scores.append(Self.sharpnessScore(encoded))
+            metrics.append(Self.sportsMetrics(encoded))
         }
 
-        guard let bestIndex = scores.indices.max(by: { scores[$0] < scores[$1] }) else {
+        let brightnesses = metrics.map(\.brightness).sorted()
+        let medianBrightness = brightnesses[brightnesses.count / 2]
+        let maxSharpness = max(metrics.map(\.sharpness).max() ?? 0, 0.001)
+        let minSharpness = metrics.map(\.sharpness).min() ?? 0
+        let sharpRange = max(maxSharpness - minSharpness, 0.001)
+
+        var qualities: [Double] = []
+        var recommendable: [Bool] = []
+        qualities.reserveCapacity(metrics.count)
+        recommendable.reserveCapacity(metrics.count)
+
+        for m in metrics {
+            let sharp = (m.sharpness - minSharpness) / sharpRange
+            let exposureDelta = abs(m.brightness - medianBrightness)
+            let exposure = max(0, 1.0 - exposureDelta / 70.0)
+            let clippingPenalty = min(1.0, (m.highlightClip + m.shadowClip) * 3.0)
+            let contrast = min(max(m.contrast / 55.0, 0), 1)
+            let quality = sharp * 0.70 + exposure * 0.20 + contrast * 0.10 - clippingPenalty * 0.20
+            qualities.append(quality)
+
+            let tooSoft = m.sharpness < maxSharpness * 0.52
+            let tooDark = m.brightness < max(24, medianBrightness * 0.58)
+            let tooBright = m.brightness > min(235, medianBrightness * 1.55)
+            let clipped = m.highlightClip > 0.24 || m.shadowClip > 0.36
+            recommendable.append(!(tooSoft || tooDark || tooBright || clipped))
+        }
+
+        guard let bestIndex = qualities.indices.max(by: { qualities[$0] < qualities[$1] }) else {
             throw CameraError.captureFailed("sports burst could not select a best frame")
         }
 
-        _ = try await PhotoLibrary.saveBurst(prepared)
+        let pickIndices = Self.pickSportsFrames(qualities: qualities,
+                                                recommendable: recommendable,
+                                                bestIndex: bestIndex,
+                                                count: min(3, frames.count))
+
+        let ids = try await PhotoLibrary.saveBurst(prepared)
+        if ids.count == prepared.count {
+            SportsBestStore.mark(assetIDs: ids, bestIndex: bestIndex, pickIndices: pickIndices)
+        }
+
         let fps = elapsed > 0 ? Double(prepared.count) / elapsed : 0
-        let message = String(format: "SPORTS BURST · %d张 · %.1f张/秒 · 最佳 #%d",
-                             prepared.count, fps, bestIndex + 1)
+        let picks = pickIndices.map { "#\($0 + 1)" }.joined(separator: " ")
+        let rejected = recommendable.filter { !$0 }.count
+        let rejectText = rejected > 0 ? " · 淘汰候选 \(rejected)" : ""
+        let message = String(format: "SPORTS BEST · %d张 · %.1f张/秒 · BEST #%d · PICK %@%@",
+                             prepared.count, fps, bestIndex + 1, picks, rejectText)
         return Self.outputFromEncoded(prepared[bestIndex].data, message: message)
+    }
+
+    private struct SportsFrameMetrics {
+        let sharpness: Double
+        let brightness: Double
+        let contrast: Double
+        let highlightClip: Double
+        let shadowClip: Double
     }
 
     private static func encodedType(_ data: Data) -> UTType {
@@ -321,18 +369,24 @@ final class PhotoPipeline {
         return UTType(type as String) ?? .jpeg
     }
 
-    /// Lightweight local sharpness score for choosing the clearest action frame.
-    /// The image is decoded only to a small grayscale thumbnail; no cloud/AI is involved.
-    private static func sharpnessScore(_ data: Data) -> Double {
-        guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return 0 }
+    /// One small decode per frame gives all ranking metrics. This stays local on-device.
+    private static func sportsMetrics(_ data: Data) -> SportsFrameMetrics {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return SportsFrameMetrics(sharpness: 0, brightness: 0, contrast: 0, highlightClip: 1, shadowClip: 1)
+        }
         let opts: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 384
         ]
-        guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return 0 }
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else {
+            return SportsFrameMetrics(sharpness: 0, brightness: 0, contrast: 0, highlightClip: 1, shadowClip: 1)
+        }
         let w = cg.width, h = cg.height
-        guard w > 4, h > 4 else { return 0 }
+        guard w > 4, h > 4 else {
+            return SportsFrameMetrics(sharpness: 0, brightness: 0, contrast: 0, highlightClip: 1, shadowClip: 1)
+        }
+
         var gray = [UInt8](repeating: 0, count: w * h)
         let drew = gray.withUnsafeMutableBytes { raw -> Bool in
             guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
@@ -341,20 +395,81 @@ final class PhotoPipeline {
             ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
             return true
         }
-        guard drew else { return 0 }
+        guard drew else {
+            return SportsFrameMetrics(sharpness: 0, brightness: 0, contrast: 0, highlightClip: 1, shadowClip: 1)
+        }
 
-        var total = 0.0
-        var samples = 0
+        var edgeTotal = 0.0
+        var edgeSamples = 0
+        var sum = 0.0
+        var sumSq = 0.0
+        var highlights = 0
+        var shadows = 0
+
+        for v in gray {
+            let x = Double(v)
+            sum += x
+            sumSq += x * x
+            if v >= 248 { highlights += 1 }
+            if v <= 7 { shadows += 1 }
+        }
+
         for y in stride(from: 1, to: h - 1, by: 2) {
             let row = y * w
             for x in stride(from: 1, to: w - 1, by: 2) {
                 let dx = abs(Int(gray[row + x + 1]) - Int(gray[row + x - 1]))
                 let dy = abs(Int(gray[row + w + x]) - Int(gray[row - w + x]))
-                total += Double(dx + dy)
-                samples += 1
+                edgeTotal += Double(dx + dy)
+                edgeSamples += 1
             }
         }
-        return samples > 0 ? total / Double(samples) : 0
+
+        let n = Double(gray.count)
+        let mean = n > 0 ? sum / n : 0
+        let variance = max(0, n > 0 ? sumSq / n - mean * mean : 0)
+        return SportsFrameMetrics(
+            sharpness: edgeSamples > 0 ? edgeTotal / Double(edgeSamples) : 0,
+            brightness: mean,
+            contrast: sqrt(variance),
+            highlightClip: n > 0 ? Double(highlights) / n : 1,
+            shadowClip: n > 0 ? Double(shadows) / n : 1
+        )
+    }
+
+    /// Select up to three strong frames across the time span, not three near-identical neighbours.
+    private static func pickSportsFrames(qualities: [Double], recommendable: [Bool],
+                                         bestIndex: Int, count: Int) -> [Int] {
+        guard !qualities.isEmpty, count > 0 else { return [] }
+        var picks = [bestIndex]
+        let span = max(1, qualities.count - 1)
+
+        while picks.count < count {
+            var bestCandidate: Int?
+            var bestScore = -Double.infinity
+
+            for i in qualities.indices where !picks.contains(i) {
+                if recommendable.indices.contains(i), !recommendable[i], recommendable.contains(true) { continue }
+                let temporalDistance = picks.map { abs(i - $0) }.min() ?? span
+                let diversity = Double(temporalDistance) / Double(span)
+                let score = qualities[i] * 0.78 + diversity * 0.22
+                if score > bestScore {
+                    bestScore = score
+                    bestCandidate = i
+                }
+            }
+
+            guard let next = bestCandidate else {
+                let fallback = qualities.indices
+                    .filter { !picks.contains($0) }
+                    .max(by: { qualities[$0] < qualities[$1] })
+                guard let fallback else { break }
+                picks.append(fallback)
+                continue
+            }
+            picks.append(next)
+        }
+
+        return picks.sorted()
     }
 
     static func outputFromEncoded(_ data: Data, message: String) -> CaptureOutput {
