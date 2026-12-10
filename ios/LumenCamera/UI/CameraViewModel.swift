@@ -158,6 +158,9 @@ final class CameraViewModel: ObservableObject {
     private var messageTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
     private var focusEpoch = 0
+    // Monotonic counter for fresh camera telemetry. Football metering must never
+    // lock exposure from a sample that belonged to the previous capture mode.
+    private var liveSampleSerial = 0
     private var pendingSportsPresetApply = false
     private var pendingMatchPresetApply = false
     private var pendingPreMatchApply = false
@@ -233,6 +236,7 @@ final class CameraViewModel: ObservableObject {
     }
 
     private func onLive(_ li: LiveInfo) {
+        liveSampleSerial &+= 1
         live = li
         let suggest = li.ev100 < 3.5 && mode == .photo && !night
         if suggest != nightSuggested { nightSuggested = suggest }
@@ -339,7 +343,7 @@ final class CameraViewModel: ObservableObject {
                     self.previewAspect = mode.isVideo ? result.previewAspect : st.aspect.viewfinder
                     if self.pendingSportsPresetApply && mode == .sportsPhoto {
                         self.pendingSportsPresetApply = false
-                        self.applySportsPresetExposure(self.sportsPreset)
+                        self.applySportsPresetExposure(self.sportsPreset, settleAfterReconfigure: true)
                     }
                     if self.pendingMatchPresetApply && mode == .matchVideo {
                         self.pendingMatchPresetApply = false
@@ -540,7 +544,8 @@ final class CameraViewModel: ObservableObject {
     /// SAGI V0.2.2 exposure strategy:
     /// Keep continuous AE active until the scene is actually stable, then lock football
     /// exposure. This avoids locking an overexposed first frame immediately after a mode switch.
-    private func beginSceneMetering(preferredShutter: Double, sportsPreset: SportsPhotoPreset? = nil, fps: Int? = nil) {
+    private func beginSceneMetering(preferredShutter: Double, sportsPreset: SportsPhotoPreset? = nil, fps: Int? = nil,
+                                    waitForFreshScene: Bool = false) {
         guard let cfg = config, cfg.customExposure else {
             toast("当前镜头不支持足球模式手动曝光")
             return
@@ -562,15 +567,28 @@ final class CameraViewModel: ObservableObject {
 
             var lastSceneExposure: Double?
             var stableSamples = 0
+            var lastSerial = self.liveSampleSerial
 
-            // Live telemetry updates every ~200 ms. Require three close samples, with
-            // a bounded fallback so the camera never gets stuck in a metering state.
-            for _ in 0..<10 {
+            // A mode reconfiguration can leave one or more telemetry values from the
+            // previous mode in `live`. Give AE a short settling window, then consume
+            // only genuinely new samples. This fixes SPORTS PHOTO opening overexposed
+            // in bright snow until the user manually switches presets.
+            if waitForFreshScene {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+            }
+
+            // Live telemetry updates every ~200 ms. Require three close *fresh* samples,
+            // with a bounded fallback so the camera never gets stuck in metering state.
+            for _ in 0..<12 {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 guard !Task.isCancelled else {
                     self.footballMetering = false
                     return
                 }
+
+                let serial = self.liveSampleSerial
+                guard serial != lastSerial else { continue }
+                lastSerial = serial
 
                 let iso = self.live.iso
                 let shutter = self.live.shutter
@@ -710,13 +728,14 @@ final class CameraViewModel: ObservableObject {
         }
     }
 
-    private func applySportsPresetExposure(_ preset: SportsPhotoPreset) {
+    private func applySportsPresetExposure(_ preset: SportsPhotoPreset, settleAfterReconfigure: Bool = false) {
         guard mode == .sportsPhoto, let cfg = config, cfg.customExposure else {
             toast("当前镜头不支持运动摄影手动快门")
             return
         }
         let preferred = min(max(preset.shutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
-        beginSceneMetering(preferredShutter: preferred, sportsPreset: preset)
+        beginSceneMetering(preferredShutter: preferred, sportsPreset: preset,
+                           waitForFreshScene: settleAfterReconfigure)
     }
 
     private func applyMatchVideoExposure() {
