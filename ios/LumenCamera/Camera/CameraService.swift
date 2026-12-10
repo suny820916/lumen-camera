@@ -370,7 +370,9 @@ final class CameraService: NSObject {
         } else {
             guard session.canAddOutput(photoOutput) else { throw CameraError.noDevice }
             session.addOutput(photoOutput)
-            photoOutput.maxPhotoQualityPrioritization = mode == .sportsPhoto ? .speed : .quality
+            // Sports Photo chooses .balanced for normal burst and .speed for long-press
+            // action burst on each request, so keep the output ceiling at .quality.
+            photoOutput.maxPhotoQualityPrioritization = .quality
             let dims = device.activeFormat.supportedMaxPhotoDimensions
             if let biggest = dims.max(by: { Self.area($0) < Self.area($1) }) {
                 let twelve = dims.filter { Self.area($0) <= 13_000_000 }
@@ -660,19 +662,50 @@ final class CameraService: NSObject {
         }
     }
 
-    /// SAGI Sports Photo rapid burst: enqueue all processed-photo requests back-to-back
-    /// before saving them. Responsive/fast capture prioritization keeps shutter lag low.
+    /// SAGI Sports Photo rapid burst. Requests are paced by captureReadiness
+    /// instead of dumping them all into AVFoundation at once. This produces a much more
+    /// even cadence and lets responsive/fast capture prioritization do its job.
     func captureRapid(_ settings: [AVCapturePhotoSettings]) async throws -> [[AVCapturePhoto]] {
         guard !settings.isEmpty else { return [] }
         return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[[AVCapturePhoto]], Error>) in
             queue.async {
                 self.rotateConnection()
-                var remaining = settings.count
+                var nextIndex = 0
+                var finished = 0
                 var results = Array(repeating: [AVCapturePhoto](), count: settings.count)
                 var firstError: Error?
                 var resumed = false
 
-                for (index, setting) in settings.enumerated() {
+                func finishIfNeeded() {
+                    guard finished == settings.count, !resumed else { return }
+                    resumed = true
+                    if let firstError {
+                        cont.resume(throwing: firstError)
+                    } else {
+                        cont.resume(returning: results)
+                    }
+                }
+
+                func submitNextWhenReady() {
+                    guard nextIndex < settings.count else { return }
+                    guard self.session.isRunning else {
+                        if firstError == nil { firstError = CameraError.captureFailed("camera session stopped") }
+                        finished = settings.count
+                        finishIfNeeded()
+                        return
+                    }
+
+                    if self.photoOutput.captureReadiness != .ready {
+                        self.queue.asyncAfter(deadline: .now() + 0.012) {
+                            submitNextWhenReady()
+                        }
+                        return
+                    }
+
+                    let index = nextIndex
+                    let setting = settings[index]
+                    nextIndex += 1
+
                     let delegate = PhotoDelegate()
                     delegate.done = { [weak self, weak delegate] photos, error in
                         guard let self else { return }
@@ -680,19 +713,21 @@ final class CameraService: NSObject {
                             if let delegate { self.inFlight.remove(delegate) }
                             results[index] = photos
                             if firstError == nil { firstError = error }
-                            remaining -= 1
-                            guard remaining == 0, !resumed else { return }
-                            resumed = true
-                            if let firstError {
-                                cont.resume(throwing: firstError)
-                            } else {
-                                cont.resume(returning: results)
-                            }
+                            finished += 1
+                            finishIfNeeded()
                         }
                     }
                     self.inFlight.insert(delegate)
                     self.photoOutput.capturePhoto(with: setting, delegate: delegate)
+
+                    if nextIndex < settings.count {
+                        self.queue.asyncAfter(deadline: .now() + 0.006) {
+                            submitNextWhenReady()
+                        }
+                    }
                 }
+
+                submitNextWhenReady()
             }
         }
     }
