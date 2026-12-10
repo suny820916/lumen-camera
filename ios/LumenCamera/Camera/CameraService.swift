@@ -758,9 +758,7 @@ final class CameraService: NSObject {
                     self.sportsBurstFrames.append(data)
                 }
                 self.sportsBurstInFlight = max(0, self.sportsBurstInFlight - 1)
-                if self.sportsBurstActive {
-                    self.submitNextSportsPhotoWhenReady()
-                } else {
+                if !self.sportsBurstActive {
                     self.finishSportsBurstIfPossible()
                 }
             }
