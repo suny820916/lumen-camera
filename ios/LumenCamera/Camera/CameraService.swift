@@ -5,9 +5,10 @@ import UIKit
 
 enum CaptureMode: String, CaseIterable, Identifiable {
     case astro = "ASTRO", portrait = "PORTRAIT", photo = "PHOTO", video = "VIDEO", pro = "PRO", proVideo = "PRO VIDEO"
+    case sportsPhoto = "SPORTS PHOTO", matchVideo = "MATCH VIDEO"
     var id: String { rawValue }
-    var isVideo: Bool { self == .video || self == .proVideo }
-    var isPro: Bool { self == .pro || self == .proVideo }
+    var isVideo: Bool { self == .video || self == .proVideo || self == .matchVideo }
+    var isPro: Bool { self == .pro || self == .proVideo || self == .sportsPhoto || self == .matchVideo }
 }
 
 /// A physical camera with its zoom factor relative to the 1x wide camera.
@@ -197,6 +198,26 @@ final class CameraService: NSObject {
             }
         }
         return stops.sorted { $0.factor < $1.factor }
+    }
+
+    /// SAGI Sports Photo keeps only the three football focal lengths that are useful
+    /// during a match: 1× wide, 2× crop of the wide camera, and the longest optical
+    /// telephoto (5× on iPhone 16 Pro). If no telephoto exists, 5× falls back to a
+    /// digital crop of the wide camera when the device allows it.
+    static func sportsPhotoZoomStops(_ lenses: [Lens]) -> [ZoomStop] {
+        guard let wide = lenses.first(where: { $0.device.deviceType == .builtInWideAngleCamera }) ?? lenses.first else { return [] }
+        var stops: [ZoomStop] = [
+            ZoomStop(label: "1", lensID: wide.id, deviceZoom: 1, factor: 1)
+        ]
+        if wide.device.maxAvailableVideoZoomFactor >= 2 {
+            stops.append(ZoomStop(label: "2", lensID: wide.id, deviceZoom: 2, factor: 2))
+        }
+        if let tele = lenses.last(where: { $0.device.deviceType == .builtInTelephotoCamera }) {
+            stops.append(ZoomStop(label: "5", lensID: tele.id, deviceZoom: 1, factor: max(tele.factor, 4.5)))
+        } else if wide.device.maxAvailableVideoZoomFactor >= 5 {
+            stops.append(ZoomStop(label: "5", lensID: wide.id, deviceZoom: 5, factor: 5))
+        }
+        return stops
     }
 
     /// Lens pills for a (virtual) device driven by videoZoomFactor.
