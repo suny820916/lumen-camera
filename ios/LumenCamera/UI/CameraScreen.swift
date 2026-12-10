@@ -121,7 +121,7 @@ struct CameraScreen: View {
     }
 
     private func selectMode(_ m: CaptureMode) {
-        guard m != vm.mode, !vm.recording, !vm.busy else { return }
+        guard m != vm.mode, !vm.recording, !vm.busy, !vm.sportsActionBursting else { return }
         beginTransition(flip: false)
         withAnimation(Motion.standard) { vm.setMode(m) }
     }
@@ -248,7 +248,9 @@ struct CameraScreen: View {
                     StatusPill(text: "\(v.fps)", label: "Video frame rate") { vm.cycleVideoFps() }
                 }
             } else if vm.mode == .sportsPhoto {
-                StatusPill(text: "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · 点按×\(vm.sportsPreset.burstFrames) / 长按极速",
+                StatusPill(text: vm.sportsActionBursting
+                           ? "ACTION BURST · 松手保存"
+                           : "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · 点按高清 / 长按极速",
                            active: true, label: "Sports photo preset")
             } else if vm.mode == .portrait {
                 StatusPill(text: String(format: "ƒ %.1f", vm.settings.portraitAperture), active: vm.quick == .aperture,
@@ -361,7 +363,7 @@ struct CameraScreen: View {
                         ControlStrip(items: quickItems, selected: vm.quick, rotation: rotation) { vm.selectQuick($0) }
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else {
-                        ModeCarousel(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy,
+                        ModeCarousel(modes: CameraViewModel.modes, current: vm.mode, enabled: !vm.recording && !vm.busy && !vm.sportsActionBursting,
                                      onSelect: selectMode, onMore: { vm.sheet = .more })
                             .opacity(vm.recording ? 0 : 1)
                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -384,7 +386,8 @@ struct CameraScreen: View {
                        countdown: vm.countdown, thumbnail: vm.thumbnail, rotation: rotation, flipEnabled: vm.canFlip,
                        height: height,
                        onShutter: { vm.shutter() },
-                       onSportsFastBurst: vm.mode == .sportsPhoto ? { vm.sportsFastBurst() } : nil,
+                       onSportsActionBurstStart: vm.mode == .sportsPhoto ? { vm.startSportsActionBurst() } : nil,
+                       onSportsActionBurstEnd: vm.mode == .sportsPhoto ? { vm.stopSportsActionBurst() } : nil,
                        onGallery: { vm.sheet = .gallery },
                        onFlip: flip)
     }
