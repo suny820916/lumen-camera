@@ -308,7 +308,23 @@ private struct EmptyState: View {
     }
 }
 
-private struct GridCell: View {
+private private struct SportsBestBadge: View {
+    let label: String
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 10, weight: .heavy))
+            .kerning(0.5)
+            .foregroundStyle(label == "BEST" ? Color.black : Color.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(label == "BEST" ? LumenColors.accent : Color.black.opacity(0.62)))
+            .overlay(Capsule().stroke(.white.opacity(label == "BEST" ? 0 : 0.7), lineWidth: 1))
+            .shadow(color: .black.opacity(0.35), radius: 2)
+    }
+}
+
+struct GridCell: View {
     let asset: PHAsset
     @State private var img: UIImage?
 
@@ -319,6 +335,11 @@ private struct GridCell: View {
                 if let img { Image(uiImage: img).resizable().scaledToFill() }
             }
             .clipped()
+            .overlay(alignment: .topLeading) {
+                if let badge = SportsBestStore.badge(for: asset.localIdentifier) {
+                    SportsBestBadge(label: badge).padding(6)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
                 if asset.mediaType == .video {
                     Text(Format.timecode(Int(asset.duration.rounded())).replacingOccurrences(of: "00:", with: ""))
@@ -362,6 +383,13 @@ private struct GalleryPage: View {
             }
         }
         .background(Color.clear)
+        .overlay(alignment: .topLeading) {
+            if let badge = SportsBestStore.badge(for: asset.localIdentifier) {
+                SportsBestBadge(label: badge)
+                    .padding(.leading, 18)
+                    .padding(.top, 74)
+            }
+        }
     }
 }
 
