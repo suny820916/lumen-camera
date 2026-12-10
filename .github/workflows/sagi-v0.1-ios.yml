@@ -2,7 +2,7 @@ name: SAGI Lumen V0.1 iOS Validation
 
 on:
   push:
-    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine, sagi-lumen-v0.5-prematch-media]
+    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine, sagi-lumen-v0.5-prematch-media, sagi-lumen-v0.6-sports-best]
   workflow_dispatch:
 
 permissions:
