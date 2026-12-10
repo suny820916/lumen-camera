@@ -292,7 +292,7 @@ final class PhotoPipeline {
 
             switch await PreMatchCutout.generateAndSave(from: savedData) {
             case .success:
-                return Self.outputFromEncoded(savedData, message: "原图 + 透明PNG 已保存")
+                return Self.outputFromEncoded(savedData, message: "原图 + 标准透明PNG 已保存")
             case .failure(let error):
                 NSLog("SAGI PRE-MATCH cutout failed: %@", error.localizedDescription)
                 return Self.outputFromEncoded(savedData, message: "原图已保存 · 自动抠图失败")
