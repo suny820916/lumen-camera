@@ -308,7 +308,7 @@ private struct EmptyState: View {
     }
 }
 
-private private struct SportsBestBadge: View {
+private struct SportsBestBadge: View {
     let label: String
 
     var body: some View {
