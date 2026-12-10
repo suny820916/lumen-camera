@@ -281,27 +281,29 @@ final class PhotoPipeline {
         return Self.outputFromEncoded(data, message: label)
     }
 
-    /// SAGI Sports Photo rapid burst. Capture requests are queued back-to-back first,
-    /// then encoded files are saved, so storage work does not slow the shutter sequence.
-    func sportsBurst(ctx: ShotContext, count: Int) async throws -> CaptureOutput {
+    /// SAGI Sports Photo burst.
+    /// Normal tap uses balanced processing for a better still-photo result.
+    /// Long press uses speed priority for action sequences.
+    func sportsBurst(ctx: ShotContext, count: Int, fastAction: Bool) async throws -> CaptureOutput {
         let out = camera.photoOutput
         let codec: AVVideoCodecType = out.availablePhotoCodecTypes.contains(.hevc) ? .hevc : .jpeg
         let processed: [String: Any] = [AVVideoCodecKey: codec]
-        let fast = camera.device?.activeFormat.supportedMaxPhotoDimensions
+        let fastDims = camera.device?.activeFormat.supportedMaxPhotoDimensions
             .filter { CameraService.area($0) <= 13_000_000 }
             .max { CameraService.area($0) < CameraService.area($1) }
         let n = max(1, count)
 
         let settings: [AVCapturePhotoSettings] = (0..<n).map { _ in
             let s = AVCapturePhotoSettings(format: processed)
-            s.maxPhotoDimensions = fast ?? out.maxPhotoDimensions
-            s.photoQualityPrioritization = .speed
+            s.maxPhotoDimensions = fastDims ?? out.maxPhotoDimensions
+            s.photoQualityPrioritization = fastAction ? .speed : .balanced
             if out.supportedFlashModes.contains(.off) { s.flashMode = .off }
             return s
         }
 
         let captures = try await camera.captureRapid(settings)
         var last = CaptureOutput(message: "")
+        var saved = 0
         for photos in captures {
             guard let main = photos.first(where: { !$0.isRawPhoto }) ?? photos.first,
                   let data = main.fileDataRepresentation() else { continue }
@@ -313,12 +315,14 @@ final class PhotoPipeline {
                 encoded = data
             }
             try await PhotoLibrary.save(photo: encoded, uti: codec == .hevc ? .heic : .jpeg, raw: nil)
+            saved += 1
             last = Self.outputFromEncoded(encoded, message: "Saved")
         }
-        guard last.thumbnail != nil || last.preview != nil else {
+        guard saved > 0, last.thumbnail != nil || last.preview != nil else {
             throw CameraError.captureFailed("sports burst delivered no photo")
         }
-        return CaptureOutput(thumbnail: last.thumbnail, preview: last.preview, message: "运动连拍 ×\(n)")
+        let label = fastAction ? "极速连拍" : "高清连拍"
+        return CaptureOutput(thumbnail: last.thumbnail, preview: last.preview, message: "\(label) ×\(saved)")
     }
 
     static func outputFromEncoded(_ data: Data, message: String) -> CaptureOutput {
