@@ -519,12 +519,14 @@ struct ShutterCluster: View {
     let flipEnabled: Bool
     var height: CGFloat = 108
     let onShutter: () -> Void
+    let onSportsFastBurst: (() -> Void)?
     let onGallery: () -> Void
     let onFlip: () -> Void
 
     var body: some View {
         let thumb = Thumbnail(image: thumbnail, rotation: rotation, action: onGallery).opacity(recording ? 0 : 1)
-        let shutter = ShutterButton(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown, action: onShutter)
+        let shutter = ShutterButton(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown,
+                                   action: onShutter, longPressAction: onSportsFastBurst)
         let flip = GlyphButton(system: "arrow.triangle.2.circlepath", tint: .white, rotation: rotation, label: "Switch camera", size: 21) {
             Haptics.tap(); onFlip()
         }
@@ -584,13 +586,30 @@ struct ShutterButton: View {
     let progress: Float
     let countdown: Int
     let action: () -> Void
+    let longPressAction: (() -> Void)?
+    @State private var consumedLongPress = false
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            if consumedLongPress {
+                consumedLongPress = false
+            } else {
+                action()
+            }
+        } label: {
             ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown)
         }
         .buttonStyle(ShutterPressStyle())
-        .accessibilityLabel("Shutter")
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.32, maximumDistance: 28)
+                .onEnded { _ in
+                    guard mode == .sportsPhoto, !busy, let longPressAction else { return }
+                    consumedLongPress = true
+                    Haptics.confirm()
+                    longPressAction()
+                }
+        )
+        .accessibilityLabel(mode == .sportsPhoto ? "Shutter. Long press for action burst" : "Shutter")
         .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") : "Take photo")
     }
 }
