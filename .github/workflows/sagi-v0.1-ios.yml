@@ -1,15 +1,15 @@
-name: SAGI Lumen V0.1 iOS Validation
+name: SAGI Lumen V0.2 iOS Validation
 
 on:
   push:
-    branches: [sagi-lumen-v0.1]
+    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sagi-lumen-v01-${{ github.ref }}
+  group: sagi-lumen-v02-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -69,7 +69,7 @@ jobs:
           set -o pipefail
           xcodebuild -project LumenCamera.xcodeproj -scheme LumenCamera -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION="0.1.${GITHUB_RUN_NUMBER}" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION="0.2.${GITHUB_RUN_NUMBER}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tee build.log
           grep -q "BUILD SUCCEEDED" build.log
@@ -82,7 +82,7 @@ jobs:
           APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' | head -n 1)"
           test -n "$APP_PATH"
           cp -R "$APP_PATH" Payload/
-          zip -qry "../dist/SAGI-Lumen-V0.1-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
+          zip -qry "../dist/SAGI-Lumen-V0.2-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
           ls -lah ../dist
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -91,6 +91,6 @@ jobs:
           path: ios/build.log
       - uses: actions/upload-artifact@v4
         with:
-          name: sagi-lumen-v0.1-ipa
+          name: sagi-lumen-v0.2-ipa
           path: dist/*.ipa
           if-no-files-found: error
