@@ -123,6 +123,7 @@ final class CameraViewModel: ObservableObject {
     @Published var cameraAvailable = true
     @Published var thermalWarning = false
     @Published var footballMetering = false
+    @Published var sportsActionBursting = false
     @Published var settings = AppSettings.load() {
         didSet {
             settings.save()
@@ -150,7 +151,6 @@ final class CameraViewModel: ObservableObject {
     private var pendingSportsPresetApply = false
     private var pendingMatchPresetApply = false
     private var exposureMeterTask: Task<Void, Never>?
-    private var sportsFastBurstRequested = false
 
     private var usesPhysicalLens: Bool { !front && !mode.isVideo && mode != .portrait }
     private var currentLens: Lens? { lenses.first { $0.id == currentLensID } ?? lenses.first }
@@ -936,14 +936,47 @@ final class CameraViewModel: ObservableObject {
     }
 
     // ---- shutter ----------------------------------------------------------------------------
-    func sportsFastBurst() {
-        guard mode == .sportsPhoto, !busy, !footballMetering else {
+    func startSportsActionBurst() {
+        guard mode == .sportsPhoto, !busy, !footballMetering, !sportsActionBursting else {
             Haptics.reject()
             if footballMetering { toast("测光中，稳定后再拍") }
             return
         }
-        sportsFastBurstRequested = true
-        shutter()
+        sportsActionBursting = true
+        busyText = "ACTION BURST · 连拍中"
+        message = "ACTION BURST · 长按中"
+        service.beginActionBurst()
+        Haptics.confirm()
+    }
+
+    func stopSportsActionBurst() {
+        guard sportsActionBursting else { return }
+        sportsActionBursting = false
+        busy = true
+        busyText = "保存高速连拍…"
+        shutterTick += 1
+        Task {
+            let result = await service.endActionBurst()
+            do {
+                guard !result.jpegFrames.isEmpty else {
+                    toast("极速连拍没有抓到画面")
+                    busy = false
+                    busyText = ""
+                    return
+                }
+                _ = try await PhotoLibrary.saveJPEGBurst(result.jpegFrames)
+                if let last = result.jpegFrames.last, let img = UIImage(data: last) {
+                    thumbnail = img
+                    lastPreview = img
+                }
+                let size = result.width > 0 ? " · \(result.width)×\(result.height)" : ""
+                toast("ACTION BURST · \(result.jpegFrames.count)张\(size)")
+            } catch {
+                toast("极速连拍保存失败: \(error.localizedDescription)")
+            }
+            busy = false
+            busyText = ""
+        }
     }
 
     func shutter() {
@@ -1000,8 +1033,6 @@ final class CameraViewModel: ObservableObject {
         }
         let ctx = shotContext()
         let raw = config?.bayerRaw == true
-        let fastSportsBurst = sportsFastBurstRequested
-        sportsFastBurstRequested = false
         do {
             let out: CaptureOutput
             switch mode {
@@ -1010,11 +1041,10 @@ final class CameraViewModel: ObservableObject {
                 sportsCtx.settings.photoEngine = .apple
                 sportsCtx.settings.saveRaw = false
                 sportsCtx.settings.maxResolution = false
-                let count = fastSportsBurst ? 10 : sportsPreset.burstFrames
-                let modeName = fastSportsBurst ? "极速连拍" : "高清连拍"
-                busyText = "\(sportsPreset.rawValue) · \(modeName) ×\(count)"
+                let count = sportsPreset.burstFrames
+                busyText = "\(sportsPreset.rawValue) · 高清连拍 ×\(count)"
                 progress = 0.2
-                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count, fastAction: fastSportsBurst)
+                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count, fastAction: false)
                 progress = 1
                 out = CaptureOutput(thumbnail: burst.thumbnail, preview: burst.preview,
                                     message: "\(sportsPreset.rawValue) · \(burst.message)")
