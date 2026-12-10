@@ -519,14 +519,17 @@ struct ShutterCluster: View {
     let flipEnabled: Bool
     var height: CGFloat = 108
     let onShutter: () -> Void
-    let onSportsFastBurst: (() -> Void)?
+    let onSportsActionBurstStart: (() -> Void)?
+    let onSportsActionBurstEnd: (() -> Void)?
     let onGallery: () -> Void
     let onFlip: () -> Void
 
     var body: some View {
         let thumb = Thumbnail(image: thumbnail, rotation: rotation, action: onGallery).opacity(recording ? 0 : 1)
         let shutter = ShutterButton(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown,
-                                   action: onShutter, longPressAction: onSportsFastBurst)
+                                   action: onShutter,
+                                   longPressStart: onSportsActionBurstStart,
+                                   longPressEnd: onSportsActionBurstEnd)
         let flip = GlyphButton(system: "arrow.triangle.2.circlepath", tint: .white, rotation: rotation, label: "Switch camera", size: 21) {
             Haptics.tap(); onFlip()
         }
@@ -586,31 +589,41 @@ struct ShutterButton: View {
     let progress: Float
     let countdown: Int
     let action: () -> Void
-    let longPressAction: (() -> Void)?
-    @State private var consumedLongPress = false
+    let longPressStart: (() -> Void)?
+    let longPressEnd: (() -> Void)?
+    @State private var actionBursting = false
+    @State private var suppressTap = false
 
     var body: some View {
         Button {
-            if consumedLongPress {
-                consumedLongPress = false
-            } else {
+            if suppressTap {
+                suppressTap = false
+            } else if !actionBursting {
                 action()
             }
         } label: {
-            ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown)
+            ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress,
+                        countdown: countdown, actionBursting: actionBursting)
         }
         .buttonStyle(ShutterPressStyle())
-        .simultaneousGesture(
-            LongPressGesture(minimumDuration: 0.32, maximumDistance: 28)
-                .onEnded { _ in
-                    guard mode == .sportsPhoto, !busy, let longPressAction else { return }
-                    consumedLongPress = true
-                    Haptics.confirm()
-                    longPressAction()
-                }
-        )
-        .accessibilityLabel(mode == .sportsPhoto ? "Shutter. Long press for action burst" : "Shutter")
-        .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") : "Take photo")
+        .onLongPressGesture(minimumDuration: 0.28, maximumDistance: 36, pressing: { pressing in
+            guard mode == .sportsPhoto else { return }
+            if !pressing, actionBursting {
+                longPressEnd?()
+                actionBursting = false
+                suppressTap = true
+                Haptics.confirm()
+            }
+        }, perform: {
+            guard mode == .sportsPhoto, !busy, let longPressStart else { return }
+            actionBursting = true
+            suppressTap = true
+            Haptics.heavy()
+            longPressStart()
+        })
+        .accessibilityLabel(mode == .sportsPhoto ? "Shutter. Tap for photo burst, hold for action burst" : "Shutter")
+        .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") :
+                            (actionBursting ? "Action burst recording" : "Take photo"))
     }
 }
 
@@ -636,13 +649,15 @@ private struct ShutterFace: View {
     let busy: Bool
     let progress: Float
     let countdown: Int
+    let actionBursting: Bool
     @Environment(\.shutterPressed) private var pressed
 
     var body: some View {
         let fill: Color = mode.isVideo ? LumenColors.record
             : (mode == .astro ? Color(red: 0.84, green: 0.88, blue: 1) : .white)
         ZStack {
-            Circle().stroke(Color.white, lineWidth: 4).frame(width: 76, height: 76)
+            Circle().stroke(actionBursting ? LumenColors.accent : Color.white, lineWidth: actionBursting ? 6 : 4)
+                .frame(width: 76, height: 76)
             if busy && progress > 0 {
                 Circle().trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
                     .stroke(LumenColors.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
@@ -654,7 +669,11 @@ private struct ShutterFace: View {
                 .fill(busy && !recording ? fill.opacity(0.55) : fill)
                 .frame(width: recording ? 30 : 62, height: recording ? 30 : 62)
                 .scaleEffect(pressed ? 0.86 : 1)
-            if countdown > 0 {
+            if actionBursting {
+                Text("BURST")
+                    .font(.system(size: 10, weight: .black))
+                    .foregroundStyle(.black)
+            } else if countdown > 0 {
                 Text("\(countdown)").font(.system(size: 28, weight: .bold).monospacedDigit()).foregroundStyle(.black)
                     .contentTransition(.numericText(countsDown: true))
             }
@@ -663,6 +682,7 @@ private struct ShutterFace: View {
         .contentShape(Circle())
         .animation(Motion.bouncy, value: recording)
         .animation(Motion.snappy, value: countdown)
+        .animation(Motion.snappy, value: actionBursting)
     }
 }
 
