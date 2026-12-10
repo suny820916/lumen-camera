@@ -5,7 +5,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-/// SAGI PRE-MATCH player cutout.
+/// SAGI V0.7 PRE-MATCH player cutout.
 ///
 /// The original photo is never modified. This processor creates a second,
 /// full-resolution transparent PNG using Apple's on-device Vision person
