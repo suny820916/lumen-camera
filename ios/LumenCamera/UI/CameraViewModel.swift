@@ -1092,6 +1092,11 @@ final class CameraViewModel: ObservableObject {
     func shutter() {
         guard cameraAvailable else { Haptics.reject(); toast("This device has no camera to capture with"); return }
         if sportsBursting { return }
+        if preMatchMetering && (mode == .preMatchPhoto || mode == .preMatchVideo) {
+            Haptics.reject()
+            toast("PRE-MATCH · 测光与白平衡中")
+            return
+        }
         if footballMetering && (mode == .sportsPhoto || mode == .matchVideo) {
             Haptics.reject()
             toast("测光中，稳定后再拍")
