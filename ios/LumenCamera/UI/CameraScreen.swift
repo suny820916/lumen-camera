@@ -244,8 +244,8 @@ struct CameraScreen: View {
                 StatusPill(text: Format.timecode(vm.recordSeconds) + (vm.gyroRecording ? "  GYRO" : ""), label: "Recording time",
                            filled: LumenColors.record)
             } else if vm.mode == .preMatchPhoto {
-                StatusPill(text: vm.preMatchMetering ? "PRE-MATCH · 测光中" : "PRE-MATCH · 照片 · 2× · CUTOUT",
-                           active: vm.preMatchExposureLocked, label: "PRE-MATCH lineup photo with automatic player cutout")
+                StatusPill(text: vm.preMatchMetering ? "PRE-MATCH · 测光中" : "PRE-MATCH · 照片 · 2× · STD",
+                           active: vm.preMatchExposureLocked, label: "PRE-MATCH lineup photo with standardized player cutout")
             } else if vm.mode == .preMatchVideo, let v = vm.selectedVideo {
                 StatusPill(text: vm.preMatchMetering
                            ? "PRE-MATCH · 测光中"
