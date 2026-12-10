@@ -129,6 +129,7 @@ final class CameraViewModel: ObservableObject {
     private var focusEpoch = 0
     private var pendingSportsPresetApply = false
     private var pendingMatchPresetApply = false
+    private var exposureMeterTask: Task<Void, Never>?
 
     private var usesPhysicalLens: Bool { !front && !mode.isVideo && mode != .portrait }
     private var currentLens: Lens? { lenses.first { $0.id == currentLensID } ?? lenses.first }
@@ -417,6 +418,7 @@ final class CameraViewModel: ObservableObject {
     // ---- modes ------------------------------------------------------------------------------
     func setMode(_ m: CaptureMode) {
         guard !recording, !busy, m != mode else { return }
+        exposureMeterTask?.cancel()
         let wasPhysical = usesPhysicalLens
         mode = m
         proParam = nil
@@ -455,11 +457,80 @@ final class CameraViewModel: ObservableObject {
         applySportsPresetExposure(preset)
     }
 
-    private func meteredISO(targetShutter: Double, config cfg: CameraService.ConfigResult) -> Float {
-        let measuredISO = live.iso > 0 ? live.iso : max(cfg.isoRange.lowerBound, 100)
-        let measuredShutter = live.shutter > 0 ? live.shutter : targetShutter
-        let estimated = measuredISO * Float(measuredShutter / max(targetShutter, 1e-6))
-        return min(max(estimated, cfg.isoRange.lowerBound), cfg.isoRange.upperBound)
+    /// SAGI V0.2.1 exposure strategy:
+    /// 1) return to continuous AE briefly so live ISO/shutter reflect the actual scene;
+    /// 2) lock the preferred football shutter;
+    /// 3) if that shutter would require ISO below the camera minimum, shorten shutter
+    ///    further instead of clipping highlights.
+    private func beginSceneMetering(preferredShutter: Double, sportsPreset: SportsPhotoPreset? = nil, fps: Int? = nil) {
+        guard let cfg = config, cfg.customExposure else {
+            toast("当前镜头不支持足球模式手动曝光")
+            return
+        }
+
+        var auto = controls
+        auto.iso = nil
+        auto.shutter = nil
+        auto.ev = 0
+        auto.lens = nil
+        setControls(auto)
+
+        exposureMeterTask?.cancel()
+        exposureMeterTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled, let self else { return }
+            guard let current = self.config, current.customExposure else { return }
+            self.lockMeteredFootballExposure(preferredShutter: preferredShutter,
+                                             config: current,
+                                             sportsPreset: sportsPreset,
+                                             fps: fps)
+        }
+    }
+
+    private func lockMeteredFootballExposure(preferredShutter: Double,
+                                             config cfg: CameraService.ConfigResult,
+                                             sportsPreset: SportsPhotoPreset?,
+                                             fps: Int?) {
+        let minISO = cfg.isoRange.lowerBound
+        let maxISO = cfg.isoRange.upperBound
+        let autoISO = live.iso > 0 ? live.iso : minISO
+        let autoShutter = live.shutter > 0 ? live.shutter : preferredShutter
+
+        // With a fixed aperture, ISO × exposure time is a useful local exposure estimate.
+        let sceneExposure = max(Double(autoISO) * autoShutter, 1e-9)
+        var shutter = min(max(preferredShutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+        var iso = Float(sceneExposure / max(shutter, 1e-9))
+        var brightProtection = false
+
+        // Bright sun: preferred shutter would need an ISO lower than the hardware minimum.
+        // Shorten shutter until the minimum ISO can hold the highlights.
+        if iso < minISO {
+            brightProtection = true
+            shutter = sceneExposure / Double(minISO)
+            shutter = min(max(shutter, cfg.shutterRange.lowerBound), min(preferredShutter, cfg.shutterRange.upperBound))
+            iso = Float(sceneExposure / max(shutter, 1e-9))
+        }
+
+        iso = min(max(iso, minISO), maxISO)
+
+        var next = controls
+        next.shutter = shutter
+        next.iso = iso
+        next.lens = nil
+        next.ev = 0
+        setControls(next)
+
+        let denom = max(1, Int((1.0 / shutter).rounded()))
+        if let preset = sportsPreset {
+            let prefix = brightProtection ? "强光防爆光" : preset.rawValue
+            toast("\(prefix) · 1/\(denom) · ISO \(Int(iso.rounded())) · \(preset.burstFrames)连拍")
+        } else if let fps {
+            if brightProtection {
+                toast("MATCH VIDEO · 强光防爆光 1/\(denom) · ISO \(Int(iso.rounded())) · ND可恢复180°")
+            } else {
+                toast("MATCH VIDEO · \(fps)fps · 180° · ISO \(Int(iso.rounded()))")
+            }
+        }
     }
 
     private func applySportsPresetExposure(_ preset: SportsPhotoPreset) {
@@ -467,14 +538,8 @@ final class CameraViewModel: ObservableObject {
             toast("当前镜头不支持运动摄影手动快门")
             return
         }
-        let shutter = min(max(preset.shutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
-        var next = controls
-        next.shutter = shutter
-        next.iso = meteredISO(targetShutter: shutter, config: cfg)
-        next.lens = nil
-        next.ev = 0
-        setControls(next)
-        toast("\(preset.rawValue) · 1/\(preset.denominator) · \(preset.burstFrames)连拍")
+        let preferred = min(max(preset.shutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+        beginSceneMetering(preferredShutter: preferred, sportsPreset: preset)
     }
 
     private func applyMatchVideoExposure() {
@@ -483,14 +548,8 @@ final class CameraViewModel: ObservableObject {
             return
         }
         let fps = selectedVideo?.fps ?? 50
-        let shutter = min(max(1.0 / (Double(fps) * 2.0), cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
-        var next = controls
-        next.shutter = shutter
-        next.iso = meteredISO(targetShutter: shutter, config: cfg)
-        next.lens = nil
-        next.ev = 0
-        setControls(next)
-        toast("MATCH VIDEO · \(fps)fps · 180°")
+        let preferred = min(max(1.0 / (Double(fps) * 2.0), cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+        beginSceneMetering(preferredShutter: preferred, fps: fps)
     }
 
     func swipeMode(_ dir: Int) {
