@@ -1,0 +1,6 @@
+profile: Galaxy A16 5G profile: 1080×2340 at 450 dpi, 4 GB RAM, 3D virtual-scene back camera
+device: sdk_gphone64_x86_64 · Android 16 (API 36)
+screen: 1080x2340 · density 450 dpi
+abi: x86_64 · cpus: 2 · RAM: 3.8 GB
+camera 1 (front) · FULL · RAW · manual ISO/shutter · 1920x1440 px · zoom 1-12.9x
+camera 10 (back) · LIMITED · RAW · no manual ISO/shutter · 1280x960 px · zoom 1-1x
