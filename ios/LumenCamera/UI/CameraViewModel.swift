@@ -123,6 +123,7 @@ final class CameraViewModel: ObservableObject {
     @Published var cameraAvailable = true
     @Published var thermalWarning = false
     @Published var footballMetering = false
+    @Published var sportsBursting = false
     @Published var settings = AppSettings.load() {
         didSet {
             settings.save()
@@ -381,6 +382,7 @@ final class CameraViewModel: ObservableObject {
 
     // ---- lenses & zoom ----------------------------------------------------------------------
     func selectZoom(_ s: ZoomStop) {
+        guard !sportsBursting else { return }
         if let id = s.lensID, id != currentLensID, usesPhysicalLens {
             currentLensID = id
             controls.zoom = s.deviceZoom
@@ -395,7 +397,7 @@ final class CameraViewModel: ObservableObject {
     }
 
     func pinch(_ scale: CGFloat) {
-        guard scale.isFinite, scale > 0 else { return }
+        guard !sportsBursting, scale.isFinite, scale > 0 else { return }
         if usesPhysicalLens, let first = lenses.first, let last = lenses.last {
             let maxF = min(last.factor * 6, max(30, last.factor * 2))
             let target = min(max(zoomFactor * scale, first.factor), maxF)
@@ -421,7 +423,7 @@ final class CameraViewModel: ObservableObject {
     var canFlip: Bool { CameraService.front() != nil && !lenses.isEmpty }
 
     func flipCamera() {
-        guard !recording, !busy, canFlip else { return }
+        guard !recording, !busy, !sportsBursting, canFlip else { return }
         focus = nil
         front.toggle()
         if front && mode == .astro { mode = .photo }
@@ -438,7 +440,7 @@ final class CameraViewModel: ObservableObject {
 
     // ---- modes ------------------------------------------------------------------------------
     func setMode(_ m: CaptureMode) {
-        guard !recording, !busy, m != mode else { return }
+        guard !recording, !busy, !sportsBursting, m != mode else { return }
         exposureMeterTask?.cancel()
         footballMetering = false
         let wasPhysical = usesPhysicalLens
@@ -473,7 +475,7 @@ final class CameraViewModel: ObservableObject {
     }
 
     func selectSportsPreset(_ preset: SportsPhotoPreset) {
-        guard mode == .sportsPhoto else { return }
+        guard mode == .sportsPhoto, !sportsBursting else { return }
         sportsPreset = preset
         Haptics.tick()
         applySportsPresetExposure(preset)
@@ -935,8 +937,51 @@ final class CameraViewModel: ObservableObject {
     }
 
     // ---- shutter ----------------------------------------------------------------------------
+    func startSportsStillBurst() {
+        guard mode == .sportsPhoto, !busy, !footballMetering, !sportsBursting else {
+            Haptics.reject()
+            if footballMetering { toast("测光中，稳定后再拍") }
+            return
+        }
+        sportsBursting = true
+        busyText = "SPORTS BURST · 连拍中"
+        message = "SPORTS BURST · 松手停止"
+        service.beginSportsPhotoBurst()
+        Haptics.heavy()
+    }
+
+    func stopSportsStillBurst() {
+        guard sportsBursting else { return }
+        sportsBursting = false
+        busy = true
+        busyText = "保存真实照片连拍…"
+        shutterTick += 1
+        let ctx = shotContext()
+        Task {
+            let result = await service.endSportsPhotoBurst()
+            do {
+                var sportsCtx = ctx
+                sportsCtx.settings.photoEngine = .apple
+                sportsCtx.settings.saveRaw = false
+                sportsCtx.settings.maxResolution = false
+                let out = try await pipeline.finishSportsBurst(ctx: sportsCtx,
+                                                              frames: result.frames,
+                                                              elapsed: result.elapsed)
+                thumbnail = out.thumbnail ?? thumbnail
+                lastPreview = out.preview ?? lastPreview
+                toast(out.message)
+            } catch {
+                toast("SPORTS BURST 失败: \(error.localizedDescription)")
+            }
+            busy = false
+            busyText = ""
+            progress = 0
+        }
+    }
+
     func shutter() {
         guard cameraAvailable else { Haptics.reject(); toast("This device has no camera to capture with"); return }
+        if sportsBursting { return }
         if footballMetering && (mode == .sportsPhoto || mode == .matchVideo) {
             Haptics.reject()
             toast("测光中，稳定后再拍")
@@ -997,13 +1042,8 @@ final class CameraViewModel: ObservableObject {
                 sportsCtx.settings.photoEngine = .apple
                 sportsCtx.settings.saveRaw = false
                 sportsCtx.settings.maxResolution = false
-                let count = sportsPreset.burstFrames
-                busyText = "\(sportsPreset.rawValue) 快速连拍 ×\(count)"
-                progress = 0.25
-                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count)
-                progress = 1
-                out = CaptureOutput(thumbnail: burst.thumbnail, preview: burst.preview,
-                                    message: "\(sportsPreset.rawValue) · 快速连拍 ×\(count)")
+                busyText = "\(sportsPreset.rawValue) · 单张"
+                out = try await pipeline.apple(ctx: sportsCtx, flash: .off, mode: .sportsPhoto, aperture: 0)
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
