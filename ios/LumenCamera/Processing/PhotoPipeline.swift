@@ -271,6 +271,34 @@ final class PhotoPipeline {
                 return Self.outputFromEncoded(encoded, message: note)
             }
         }
+
+        // SAGI V0.7 PRE-MATCH CUTOUT.
+        // Keep the full original photo exactly as before, then create a separate
+        // transparent PNG with Apple's on-device Vision person segmentation.
+        // A cutout failure never discards or rolls back the original capture.
+        if mode == .preMatchPhoto {
+            let savedData: Data
+            let savedUTI: UTType
+            if ctx.aspect != .r4x3,
+               let cropped = Self.recropEncoded(data, ctx.aspect, quality: ctx.settings.heicQuality) {
+                savedData = cropped
+                savedUTI = .heic
+            } else {
+                savedData = data
+                savedUTI = codec == .hevc ? .heic : .jpeg
+            }
+
+            try await PhotoLibrary.save(photo: savedData, uti: savedUTI, raw: nil)
+
+            switch await PreMatchCutout.generateAndSave(from: savedData) {
+            case .success:
+                return Self.outputFromEncoded(savedData, message: "原图 + 透明PNG 已保存")
+            case .failure(let error):
+                NSLog("SAGI PRE-MATCH cutout failed: %@", error.localizedDescription)
+                return Self.outputFromEncoded(savedData, message: "原图已保存 · 自动抠图失败")
+            }
+        }
+
         if ctx.aspect != .r4x3, let cropped = Self.recropEncoded(data, ctx.aspect, quality: ctx.settings.heicQuality) {
             try await PhotoLibrary.save(photo: cropped, uti: .heic, raw: rawData)
             return Self.outputFromEncoded(cropped, message: "Saved")
