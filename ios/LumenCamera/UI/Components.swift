@@ -519,12 +519,17 @@ struct ShutterCluster: View {
     let flipEnabled: Bool
     var height: CGFloat = 108
     let onShutter: () -> Void
+    let onSportsBurstStart: (() -> Void)?
+    let onSportsBurstEnd: (() -> Void)?
     let onGallery: () -> Void
     let onFlip: () -> Void
 
     var body: some View {
         let thumb = Thumbnail(image: thumbnail, rotation: rotation, action: onGallery).opacity(recording ? 0 : 1)
-        let shutter = ShutterButton(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown, action: onShutter)
+        let shutter = ShutterButton(mode: mode, recording: recording, busy: busy, progress: progress,
+                                   countdown: countdown, action: onShutter,
+                                   longPressStart: onSportsBurstStart,
+                                   longPressEnd: onSportsBurstEnd)
         let flip = GlyphButton(system: "arrow.triangle.2.circlepath", tint: .white, rotation: rotation, label: "Switch camera", size: 21) {
             Haptics.tap(); onFlip()
         }
@@ -584,14 +589,40 @@ struct ShutterButton: View {
     let progress: Float
     let countdown: Int
     let action: () -> Void
+    let longPressStart: (() -> Void)?
+    let longPressEnd: (() -> Void)?
+    @State private var burstHolding = false
+    @State private var suppressTap = false
 
     var body: some View {
-        Button(action: action) {
-            ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress, countdown: countdown)
+        Button {
+            if suppressTap {
+                suppressTap = false
+            } else if !burstHolding {
+                action()
+            }
+        } label: {
+            ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress,
+                        countdown: countdown, burstHolding: burstHolding)
         }
         .buttonStyle(ShutterPressStyle())
-        .accessibilityLabel("Shutter")
-        .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") : "Take photo")
+        .onLongPressGesture(minimumDuration: 0.28, maximumDistance: 42, pressing: { pressing in
+            guard mode == .sportsPhoto else { return }
+            if !pressing, burstHolding {
+                burstHolding = false
+                suppressTap = true
+                longPressEnd?()
+                Haptics.confirm()
+            }
+        }, perform: {
+            guard mode == .sportsPhoto, !busy, let longPressStart else { return }
+            burstHolding = true
+            suppressTap = true
+            longPressStart()
+        })
+        .accessibilityLabel(mode == .sportsPhoto ? "Shutter. Tap for single photo, hold for sports burst" : "Shutter")
+        .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") :
+                            (burstHolding ? "Sports burst active" : "Take photo"))
     }
 }
 
@@ -617,13 +648,15 @@ private struct ShutterFace: View {
     let busy: Bool
     let progress: Float
     let countdown: Int
+    let burstHolding: Bool
     @Environment(\.shutterPressed) private var pressed
 
     var body: some View {
         let fill: Color = mode.isVideo ? LumenColors.record
             : (mode == .astro ? Color(red: 0.84, green: 0.88, blue: 1) : .white)
         ZStack {
-            Circle().stroke(Color.white, lineWidth: 4).frame(width: 76, height: 76)
+            Circle().stroke(burstHolding ? LumenColors.accent : Color.white, lineWidth: burstHolding ? 5 : 4)
+                .frame(width: 76, height: 76)
             if busy && progress > 0 {
                 Circle().trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
                     .stroke(LumenColors.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
@@ -634,7 +667,7 @@ private struct ShutterFace: View {
             RoundedRectangle(cornerRadius: recording ? 7 : 31)
                 .fill(busy && !recording ? fill.opacity(0.55) : fill)
                 .frame(width: recording ? 30 : 62, height: recording ? 30 : 62)
-                .scaleEffect(pressed ? 0.86 : 1)
+                .scaleEffect(burstHolding ? 0.78 : (pressed ? 0.86 : 1))
             if countdown > 0 {
                 Text("\(countdown)").font(.system(size: 28, weight: .bold).monospacedDigit()).foregroundStyle(.black)
                     .contentTransition(.numericText(countsDown: true))
