@@ -5,7 +5,7 @@ name: Build apps
 
 on:
   push:
-    branches: [main, sagi-lumen-v0.1]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
