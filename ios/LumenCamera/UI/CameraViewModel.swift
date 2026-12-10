@@ -382,6 +382,7 @@ final class CameraViewModel: ObservableObject {
 
     // ---- lenses & zoom ----------------------------------------------------------------------
     func selectZoom(_ s: ZoomStop) {
+        guard !sportsActionBursting else { return }
         if let id = s.lensID, id != currentLensID, usesPhysicalLens {
             currentLensID = id
             controls.zoom = s.deviceZoom
@@ -396,7 +397,7 @@ final class CameraViewModel: ObservableObject {
     }
 
     func pinch(_ scale: CGFloat) {
-        guard scale.isFinite, scale > 0 else { return }
+        guard !sportsActionBursting, scale.isFinite, scale > 0 else { return }
         if usesPhysicalLens, let first = lenses.first, let last = lenses.last {
             let maxF = min(last.factor * 6, max(30, last.factor * 2))
             let target = min(max(zoomFactor * scale, first.factor), maxF)
@@ -439,7 +440,7 @@ final class CameraViewModel: ObservableObject {
 
     // ---- modes ------------------------------------------------------------------------------
     func setMode(_ m: CaptureMode) {
-        guard !recording, !busy, m != mode else { return }
+        guard !recording, !busy, !sportsActionBursting, m != mode else { return }
         exposureMeterTask?.cancel()
         footballMetering = false
         let wasPhysical = usesPhysicalLens
@@ -981,6 +982,7 @@ final class CameraViewModel: ObservableObject {
 
     func shutter() {
         guard cameraAvailable else { Haptics.reject(); toast("This device has no camera to capture with"); return }
+        if sportsActionBursting { return }
         if footballMetering && (mode == .sportsPhoto || mode == .matchVideo) {
             Haptics.reject()
             toast("测光中，稳定后再拍")
