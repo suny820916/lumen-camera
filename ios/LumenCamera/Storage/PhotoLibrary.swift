@@ -44,6 +44,27 @@ enum PhotoLibrary {
         if let id { LumenAssets.add(id) }
     }
 
+    /// Save a rapid action burst in one Photos transaction. This is substantially
+    /// faster than opening a new Photos change transaction for every frame.
+    static func saveJPEGBurst(_ frames: [Data]) async throws -> [String] {
+        guard !frames.isEmpty else { return [] }
+        guard await requestAccess() else {
+            throw CameraError.captureFailed("Allow Lumen to add photos in Settings › Privacy › Photos")
+        }
+        var ids: [String] = []
+        try await PHPhotoLibrary.shared().performChanges {
+            for data in frames {
+                let req = PHAssetCreationRequest.forAsset()
+                if let id = req.placeholderForCreatedAsset?.localIdentifier { ids.append(id) }
+                let o = PHAssetResourceCreationOptions()
+                o.uniformTypeIdentifier = UTType.jpeg.identifier
+                req.addResource(with: .photo, data: data, options: o)
+            }
+        }
+        for id in ids.reversed() { LumenAssets.add(id) }
+        return ids
+    }
+
     /// HEIC (JPEG fallback) with orientation, EXIF and TIFF metadata.
     static func encode(_ image: CGImage, orientation: UInt32, exif: [String: Any], tiff: [String: Any], quality: Double) -> (Data, UTType)? {
         for type in [UTType.heic, UTType.jpeg] {
