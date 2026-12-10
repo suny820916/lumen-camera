@@ -31,6 +31,26 @@ enum PhotoLibrary {
         if let id { LumenAssets.add(id) }
     }
 
+    /// Saves a sports burst in one Photos transaction so library writes don't slow capture.
+    static func saveBurst(_ photos: [(data: Data, uti: UTType)]) async throws -> [String] {
+        guard !photos.isEmpty else { return [] }
+        guard await requestAccess() else {
+            throw CameraError.captureFailed("Allow Lumen to add photos in Settings › Privacy › Photos")
+        }
+        var ids: [String] = []
+        try await PHPhotoLibrary.shared().performChanges {
+            for item in photos {
+                let req = PHAssetCreationRequest.forAsset()
+                if let id = req.placeholderForCreatedAsset?.localIdentifier { ids.append(id) }
+                let o = PHAssetResourceCreationOptions()
+                o.uniformTypeIdentifier = item.uti.identifier
+                req.addResource(with: .photo, data: item.data, options: o)
+            }
+        }
+        for id in ids.reversed() { LumenAssets.add(id) }
+        return ids
+    }
+
     static func saveVideo(_ url: URL) async throws {
         guard await requestAccess() else { throw CameraError.captureFailed("Allow Lumen to add videos in Settings › Privacy › Photos") }
         var id: String?
