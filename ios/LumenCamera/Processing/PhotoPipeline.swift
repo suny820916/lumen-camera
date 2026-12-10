@@ -281,6 +281,46 @@ final class PhotoPipeline {
         return Self.outputFromEncoded(data, message: label)
     }
 
+    /// SAGI Sports Photo rapid burst. Capture requests are queued back-to-back first,
+    /// then encoded files are saved, so storage work does not slow the shutter sequence.
+    func sportsBurst(ctx: ShotContext, count: Int) async throws -> CaptureOutput {
+        let out = camera.photoOutput
+        let codec: AVVideoCodecType = out.availablePhotoCodecTypes.contains(.hevc) ? .hevc : .jpeg
+        let processed: [String: Any] = [AVVideoCodecKey: codec]
+        let fast = camera.device?.activeFormat.supportedMaxPhotoDimensions
+            .filter { CameraService.area($0) <= 13_000_000 }
+            .max { CameraService.area($0) < CameraService.area($1) }
+        let n = max(1, count)
+
+        let settings: [AVCapturePhotoSettings] = (0..<n).map { _ in
+            let s = AVCapturePhotoSettings(format: processed)
+            s.maxPhotoDimensions = fast ?? out.maxPhotoDimensions
+            s.photoQualityPrioritization = .speed
+            if out.supportedFlashModes.contains(.off) { s.flashMode = .off }
+            return s
+        }
+
+        let captures = try await camera.captureRapid(settings)
+        var last = CaptureOutput(message: "")
+        for photos in captures {
+            guard let main = photos.first(where: { !$0.isRawPhoto }) ?? photos.first,
+                  let data = main.fileDataRepresentation() else { continue }
+            let encoded: Data
+            if ctx.aspect != .r4x3,
+               let cropped = Self.recropEncoded(data, ctx.aspect, quality: ctx.settings.heicQuality) {
+                encoded = cropped
+            } else {
+                encoded = data
+            }
+            try await PhotoLibrary.save(photo: encoded, uti: codec == .hevc ? .heic : .jpeg, raw: nil)
+            last = Self.outputFromEncoded(encoded, message: "Saved")
+        }
+        guard last.thumbnail != nil || last.preview != nil else {
+            throw CameraError.captureFailed("sports burst delivered no photo")
+        }
+        return CaptureOutput(thumbnail: last.thumbnail, preview: last.preview, message: "运动连拍 ×\(n)")
+    }
+
     static func outputFromEncoded(_ data: Data, message: String) -> CaptureOutput {
         guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return CaptureOutput(message: message) }
         func thumb(_ side: Int) -> UIImage? {
