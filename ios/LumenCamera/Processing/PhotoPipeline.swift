@@ -281,30 +281,18 @@ final class PhotoPipeline {
         return Self.outputFromEncoded(data, message: label)
     }
 
-    /// SAGI Sports Photo rapid burst. Capture requests are queued back-to-back first,
-    /// then encoded files are saved, so storage work does not slow the shutter sequence.
-    func sportsBurst(ctx: ShotContext, count: Int) async throws -> CaptureOutput {
-        let out = camera.photoOutput
-        let codec: AVVideoCodecType = out.availablePhotoCodecTypes.contains(.hevc) ? .hevc : .jpeg
-        let processed: [String: Any] = [AVVideoCodecKey: codec]
-        let fast = camera.device?.activeFormat.supportedMaxPhotoDimensions
-            .filter { CameraService.area($0) <= 13_000_000 }
-            .max { CameraService.area($0) < CameraService.area($1) }
-        let n = max(1, count)
+    /// Finalizes a V0.4 readiness-driven still-photo burst.
+    /// All frames are genuine AVCapturePhotoOutput results. We score sharpness locally,
+    /// batch-save the complete sequence, and return the sharpest frame as the preview.
+    func finishSportsBurst(ctx: ShotContext, frames: [Data], elapsed: TimeInterval) async throws -> CaptureOutput {
+        guard !frames.isEmpty else { throw CameraError.captureFailed("sports burst delivered no photo") }
 
-        let settings: [AVCapturePhotoSettings] = (0..<n).map { _ in
-            let s = AVCapturePhotoSettings(format: processed)
-            s.maxPhotoDimensions = fast ?? out.maxPhotoDimensions
-            s.photoQualityPrioritization = .speed
-            if out.supportedFlashModes.contains(.off) { s.flashMode = .off }
-            return s
-        }
+        var prepared: [(data: Data, uti: UTType)] = []
+        var scores: [Double] = []
+        prepared.reserveCapacity(frames.count)
+        scores.reserveCapacity(frames.count)
 
-        let captures = try await camera.captureRapid(settings)
-        var last = CaptureOutput(message: "")
-        for photos in captures {
-            guard let main = photos.first(where: { !$0.isRawPhoto }) ?? photos.first,
-                  let data = main.fileDataRepresentation() else { continue }
+        for data in frames {
             let encoded: Data
             if ctx.aspect != .r4x3,
                let cropped = Self.recropEncoded(data, ctx.aspect, quality: ctx.settings.heicQuality) {
@@ -312,13 +300,57 @@ final class PhotoPipeline {
             } else {
                 encoded = data
             }
-            try await PhotoLibrary.save(photo: encoded, uti: codec == .hevc ? .heic : .jpeg, raw: nil)
-            last = Self.outputFromEncoded(encoded, message: "Saved")
+            prepared.append((encoded, Self.encodedType(encoded)))
+            scores.append(Self.sharpnessScore(encoded))
         }
-        guard last.thumbnail != nil || last.preview != nil else {
-            throw CameraError.captureFailed("sports burst delivered no photo")
+
+        guard let bestIndex = scores.indices.max(by: { scores[$0] < scores[$1] }) else {
+            throw CameraError.captureFailed("sports burst could not select a best frame")
         }
-        return CaptureOutput(thumbnail: last.thumbnail, preview: last.preview, message: "运动连拍 ×\(n)")
+
+        _ = try await PhotoLibrary.saveBurst(prepared)
+        let fps = elapsed > 0 ? Double(prepared.count) / elapsed : 0
+        let message = String(format: "SPORTS BURST · %d张 · %.1f张/秒 · 最佳 #%d",
+                             prepared.count, fps, bestIndex + 1)
+        return Self.outputFromEncoded(prepared[bestIndex].data, message: message)
+    }
+
+    private static func encodedType(_ data: Data) -> UTType {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(src) else { return .jpeg }
+        return UTType(type as String) ?? .jpeg
+    }
+
+    /// Lightweight local sharpness score for choosing the clearest action frame.
+    /// The image is decoded only to a small grayscale thumbnail; no cloud/AI is involved.
+    private static func sharpnessScore(_ data: Data) -> Double {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return 0 }
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 384
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return 0 }
+        let w = cg.width, h = cg.height
+        guard w > 4, h > 4 else { return 0 }
+        var gray = [UInt8](repeating: 0, count: w * h)
+        guard let ctx = CGContext(data: &gray, width: w, height: h, bitsPerComponent: 8,
+                                  bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return 0 }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+
+        var total = 0.0
+        var samples = 0
+        for y in stride(from: 1, to: h - 1, by: 2) {
+            let row = y * w
+            for x in stride(from: 1, to: w - 1, by: 2) {
+                let dx = abs(Int(gray[row + x + 1]) - Int(gray[row + x - 1]))
+                let dy = abs(Int(gray[row + w + x]) - Int(gray[row - w + x]))
+                total += Double(dx + dy)
+                samples += 1
+            }
+        }
+        return samples > 0 ? total / Double(samples) : 0
     }
 
     static func outputFromEncoded(_ data: Data, message: String) -> CaptureOutput {
