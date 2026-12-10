@@ -1,15 +1,15 @@
-name: SAGI Lumen V0.4 Sports Engine iOS Validation
+name: SAGI Lumen V0.5 PRE-MATCH MEDIA iOS Validation
 
 on:
   push:
-    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine]
+    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine, sagi-lumen-v0.5-prematch-media]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sagi-lumen-v04-${{ github.ref }}
+  group: sagi-lumen-v05-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,7 +68,7 @@ jobs:
           set -o pipefail
           xcodebuild -project LumenCamera.xcodeproj -scheme LumenCamera -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION="0.4.1" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION="0.5.${GITHUB_RUN_NUMBER}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tee build.log
           grep -q "BUILD SUCCEEDED" build.log
@@ -81,7 +81,7 @@ jobs:
           APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' | head -n 1)"
           test -n "$APP_PATH"
           cp -R "$APP_PATH" Payload/
-          zip -qry "../dist/SAGI-Lumen-V0.4.1-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
+          zip -qry "../dist/SAGI-Lumen-V0.5-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
           ls -lah ../dist
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -90,6 +90,6 @@ jobs:
           path: ios/build.log
       - uses: actions/upload-artifact@v4
         with:
-          name: sagi-lumen-v0.4.1-ipa
+          name: sagi-lumen-v0.5-ipa
           path: dist/*.ipa
           if-no-files-found: error
