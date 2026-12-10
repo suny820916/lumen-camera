@@ -592,34 +592,51 @@ struct ShutterButton: View {
     let longPressStart: (() -> Void)?
     let longPressEnd: (() -> Void)?
     @State private var burstHolding = false
-    @State private var suppressTap = false
+    @State private var sportsTouching = false
+    @State private var pressEpoch = 0
 
     var body: some View {
-        Button {
-            if suppressTap {
-                suppressTap = false
-            } else if !burstHolding {
-                action()
+        Group {
+            if mode == .sportsPhoto {
+                ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress,
+                            countdown: countdown, burstHolding: burstHolding)
+                    .contentShape(Circle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { _ in
+                                guard !busy else { return }
+                                guard !sportsTouching else { return }
+                                sportsTouching = true
+                                pressEpoch += 1
+                                let epoch = pressEpoch
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                                    guard sportsTouching, pressEpoch == epoch, !burstHolding else { return }
+                                    burstHolding = true
+                                    Haptics.heavy()
+                                    longPressStart?()
+                                }
+                            }
+                            .onEnded { _ in
+                                guard sportsTouching else { return }
+                                sportsTouching = false
+                                pressEpoch += 1
+                                if burstHolding {
+                                    burstHolding = false
+                                    longPressEnd?()
+                                    Haptics.confirm()
+                                } else if !busy {
+                                    action()
+                                }
+                            }
+                    )
+            } else {
+                Button(action: action) {
+                    ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress,
+                                countdown: countdown, burstHolding: false)
+                }
+                .buttonStyle(ShutterPressStyle())
             }
-        } label: {
-            ShutterFace(mode: mode, recording: recording, busy: busy, progress: progress,
-                        countdown: countdown, burstHolding: burstHolding)
         }
-        .buttonStyle(ShutterPressStyle())
-        .onLongPressGesture(minimumDuration: 0.28, maximumDistance: 42, pressing: { pressing in
-            guard mode == .sportsPhoto else { return }
-            if !pressing, burstHolding {
-                burstHolding = false
-                suppressTap = true
-                longPressEnd?()
-                Haptics.confirm()
-            }
-        }, perform: {
-            guard mode == .sportsPhoto, !busy, let longPressStart else { return }
-            burstHolding = true
-            suppressTap = true
-            longPressStart()
-        })
         .accessibilityLabel(mode == .sportsPhoto ? "Shutter. Tap for single photo, hold for sports burst" : "Shutter")
         .accessibilityValue(mode.isVideo ? (recording ? "Stop recording" : "Record") :
                             (burstHolding ? "Sports burst active" : "Take photo"))
