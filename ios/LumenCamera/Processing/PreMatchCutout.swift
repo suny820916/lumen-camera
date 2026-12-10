@@ -5,14 +5,21 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-/// SAGI V0.7 PRE-MATCH player cutout.
+/// SAGI V0.7.1 PRE-MATCH player cutout + standardizer.
 ///
 /// The original photo is never modified. This processor creates a second,
-/// full-resolution transparent PNG using Apple's on-device Vision person
-/// segmentation. The PNG is written to the app's Documents/PRE-MATCH Cutouts
-/// folder so it can be picked up directly by SAGI PRE-MATCH / vMix workflows.
+/// transparent PNG using Apple's on-device Vision person segmentation, then
+/// standardizes the player onto a fixed 1080x1920 transparent canvas for SAGI
+/// PRE-MATCH / vMix. The original photo is still saved separately and untouched.
 enum PreMatchCutout {
     private static let ciContext = CIContext(options: [.cacheIntermediates: false])
+
+    // SAGI player-card master canvas. Portrait 9:16 keeps one standard asset for
+    // PRE-MATCH, vMix graphics and later social/video reuse.
+    private static let canvasSize = CGSize(width: 1080, height: 1920)
+    private static let targetWidthRatio: CGFloat = 0.82
+    private static let targetHeightRatio: CGFloat = 0.88
+    private static let bottomMarginRatio: CGFloat = 0.05
 
     enum CutoutError: LocalizedError {
         case invalidImage
@@ -58,8 +65,13 @@ enum PreMatchCutout {
         request.qualityLevel = .accurate
         request.outputPixelFormat = kCVPixelFormatType_OneComponent8
 
+        // Human rectangle is used only for geometry: it gives us a stable body box
+        // for consistent player scale/position. Segmentation still provides the pixels.
+        let humanRequest = VNDetectHumanRectanglesRequest()
+        humanRequest.upperBodyOnly = false
+
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
-        try handler.perform([request])
+        try handler.perform([request, humanRequest])
 
         guard let observation = request.results?.first else {
             throw CutoutError.noPerson
@@ -87,7 +99,18 @@ enum PreMatchCutout {
             kCIInputMaskImageKey: mask,
         ])
 
-        guard let rendered = ciContext.createCGImage(cutout, from: original.extent) else {
+        let standardized = standardize(
+            cutout: cutout,
+            human: humanRequest.results?.max(by: {
+                $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height
+            })?.boundingBox,
+            sourceExtent: original.extent
+        )
+
+        guard let rendered = ciContext.createCGImage(
+            standardized,
+            from: CGRect(origin: .zero, size: canvasSize)
+        ) else {
             throw CutoutError.renderFailed
         }
 
@@ -112,6 +135,56 @@ enum PreMatchCutout {
         return out as Data
     }
 
+    /// Fits the detected player onto the fixed SAGI transparent canvas without
+    /// stretching. The player is horizontally centered and bottom-aligned so a batch
+    /// of different players drops into the same vMix card without manual resizing.
+    private static func standardize(
+        cutout: CIImage,
+        human normalizedBox: CGRect?,
+        sourceExtent: CGRect
+    ) -> CIImage {
+        let sourceBox: CGRect
+        if let normalizedBox, normalizedBox.width > 0.02, normalizedBox.height > 0.02 {
+            sourceBox = CGRect(
+                x: normalizedBox.minX * sourceExtent.width,
+                y: normalizedBox.minY * sourceExtent.height,
+                width: normalizedBox.width * sourceExtent.width,
+                height: normalizedBox.height * sourceExtent.height
+            )
+        } else {
+            // Safe fallback: never fail the capture just because body detection missed.
+            sourceBox = sourceExtent
+        }
+
+        let maxPlayerWidth = canvasSize.width * targetWidthRatio
+        let maxPlayerHeight = canvasSize.height * targetHeightRatio
+        let scale = min(maxPlayerWidth / max(sourceBox.width, 1),
+                        maxPlayerHeight / max(sourceBox.height, 1))
+
+        let scaledBox = CGRect(
+            x: sourceBox.minX * scale,
+            y: sourceBox.minY * scale,
+            width: sourceBox.width * scale,
+            height: sourceBox.height * scale
+        )
+
+        let desiredCenterX = canvasSize.width / 2
+        let desiredBottom = canvasSize.height * bottomMarginRatio
+        let dx = desiredCenterX - scaledBox.midX
+        let dy = desiredBottom - scaledBox.minY
+
+        let placed = cutout
+            .transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            .transformed(by: CGAffineTransform(translationX: dx, y: dy))
+
+        let canvas = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0))
+            .cropped(to: CGRect(origin: .zero, size: canvasSize))
+
+        return placed
+            .composited(over: canvas)
+            .cropped(to: CGRect(origin: .zero, size: canvasSize))
+    }
+
     private static func exifOrientation(from source: CGImageSource) -> CGImagePropertyOrientation {
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let number = properties[kCGImagePropertyOrientation] as? NSNumber,
@@ -134,7 +207,7 @@ enum PreMatchCutout {
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         let stamp = formatter.string(from: Date())
         let suffix = UUID().uuidString.prefix(6)
-        let url = directory.appendingPathComponent("PREMATCH-CUTOUT-\(stamp)-\(suffix).png")
+        let url = directory.appendingPathComponent("PREMATCH-PLAYER-STD-\(stamp)-\(suffix).png")
         try png.write(to: url, options: .atomic)
         return url
     }
