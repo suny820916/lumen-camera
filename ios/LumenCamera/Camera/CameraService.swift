@@ -131,7 +131,9 @@ final class CameraService: NSObject {
         previewLayer = layer
         layer.session = session
         layer.videoGravity = .resizeAspectFill
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) { layer.isDeferredStartEnabled = false }  // preview first
+        #endif
     }
 
     // ---- discovery ----------------------------------------------------------------------
@@ -358,9 +360,11 @@ final class CameraService: NSObject {
             }
             guard session.canAddOutput(movieOutput) else { throw CameraError.noDevice }
             session.addOutput(movieOutput)
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *), movieOutput.isDeferredStartSupported {
                 movieOutput.isDeferredStartEnabled = false   // record as soon as the user taps
             }
+            #endif
             try device.lockForConfiguration()
             if let fmt = pickVideoFormat(device, mode: videoMode, settings: settings) { device.activeFormat = fmt }
             let fps = Int32(videoMode?.fps ?? 30)
@@ -429,7 +433,9 @@ final class CameraService: NSObject {
                   f.videoSupportedFrameRateRanges.contains(where: { $0.maxFrameRate >= fps - 0.01 }) else { return false }
             let sub = CMFormatDescriptionGetMediaSubType(f.formatDescription)
             if settings.videoCodec.isProResRAW {
+                #if compiler(>=6.2)
                 if #available(iOS 26.0, *) { return sub == kCVPixelFormatType_96VersatileBayerPacked12 }
+                #endif
                 return false
             }
             switch settings.videoColor {
@@ -437,7 +443,9 @@ final class CameraService: NSObject {
             case .hlg: return f.supportedColorSpaces.contains(.HLG_BT2020)
             case .appleLog: return f.supportedColorSpaces.contains(.appleLog)
             case .appleLog2:
+                #if compiler(>=6.2)
                 if #available(iOS 26.0, *) { return f.supportedColorSpaces.contains(.appleLog2) }
+                #endif
                 return false
             }
         }
@@ -454,7 +462,9 @@ final class CameraService: NSObject {
         switch color {
         case .appleLog where spaces.contains(.appleLog): d.activeColorSpace = .appleLog
         case .appleLog2:
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *), spaces.contains(.appleLog2) { d.activeColorSpace = .appleLog2 }
+            #endif
         case .hlg where spaces.contains(.HLG_BT2020): d.activeColorSpace = .HLG_BT2020
         default:
             if spaces.contains(.P3_D65) { d.activeColorSpace = .P3_D65 }
@@ -954,11 +964,13 @@ final class CameraService: NSObject {
                 }
             }
             out.append(("  Color spaces", spaces.sorted().joined(separator: ", ")))
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 if fmts.contains(where: { CMFormatDescriptionGetMediaSubType($0.formatDescription) == kCVPixelFormatType_96VersatileBayerPacked12 }) {
                     out.append(("  ProRes RAW", "supported"))
                 }
             }
+            #endif
             out.append(("", ""))
         }
         if let d = device {
