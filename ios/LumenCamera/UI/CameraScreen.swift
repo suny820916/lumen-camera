@@ -226,6 +226,7 @@ struct CameraScreen: View {
 
     private var flashAvailable: Bool {
         guard let c = vm.config, !vm.recording else { return false }
+        if vm.mode == .preMatchPhoto || vm.mode == .preMatchVideo { return false }
         return vm.mode.isVideo ? c.hasTorch : (!c.flashModes.isEmpty || c.hasTorch)
     }
 
@@ -242,6 +243,14 @@ struct CameraScreen: View {
             if vm.recording {
                 StatusPill(text: Format.timecode(vm.recordSeconds) + (vm.gyroRecording ? "  GYRO" : ""), label: "Recording time",
                            filled: LumenColors.record)
+            } else if vm.mode == .preMatchPhoto {
+                StatusPill(text: vm.preMatchMetering ? "PRE-MATCH · 测光中" : "PRE-MATCH · 照片 · 2× · LOCK",
+                           active: vm.preMatchExposureLocked, label: "PRE-MATCH lineup photo")
+            } else if vm.mode == .preMatchVideo, let v = vm.selectedVideo {
+                StatusPill(text: vm.preMatchMetering
+                           ? "PRE-MATCH · 测光中"
+                           : "PRE-MATCH · \(Format.videoResolution(v.width, v.height))\(v.fps) · \(vm.preMatchClipLength.label)",
+                           active: vm.preMatchExposureLocked, label: "PRE-MATCH lineup video")
             } else if vm.mode.isVideo, let v = vm.selectedVideo {
                 HStack(spacing: 6) {
                     StatusPill(text: Format.videoResolution(v.width, v.height), label: "Video resolution") { vm.cycleVideoResolution() }
@@ -314,6 +323,9 @@ struct CameraScreen: View {
             }
             ViewfinderOverlays(grid: vm.settings.grid, level: vm.settings.level, roll: motion.roll,
                                histogram: vm.settings.histogram, waveform: vm.settings.waveform, analysis: vm.analysis)
+            if vm.mode == .preMatchPhoto || vm.mode == .preMatchVideo {
+                PreMatchGuideOverlay().allowsHitTesting(false)
+            }
             FocusIndicator(focus: vm.focus, evFraction: evFraction)
             if let a = vm.astroPreview {
                 Image(uiImage: a).resizable().scaledToFill().allowsHitTesting(false)
@@ -345,6 +357,9 @@ struct CameraScreen: View {
             }
             if vm.mode == .matchVideo && !vm.controlsOpen && !vm.recording {
                 MatchVideoBar(vm: vm).transition(.opacity)
+            }
+            if (vm.mode == .preMatchPhoto || vm.mode == .preMatchVideo) && !vm.controlsOpen && !vm.recording {
+                PreMatchMediaBar(vm: vm).transition(.opacity)
             }
             if vm.mode.isPro, let cfg = vm.config, !vm.controlsOpen {
                 ProPanel(vm: vm, config: cfg).transition(.opacity)
@@ -383,7 +398,9 @@ struct CameraScreen: View {
 
     private func shutterCluster(vertical: Bool, height: CGFloat) -> some View {
         ShutterCluster(vertical: vertical, mode: vm.mode, recording: vm.recording,
-                       busy: vm.busy || (vm.footballMetering && (vm.mode == .sportsPhoto || vm.mode == .matchVideo)),
+                       busy: vm.busy ||
+                           (vm.footballMetering && (vm.mode == .sportsPhoto || vm.mode == .matchVideo)) ||
+                           (vm.preMatchMetering && (vm.mode == .preMatchPhoto || vm.mode == .preMatchVideo)),
                        progress: vm.progress,
                        countdown: vm.countdown, thumbnail: vm.thumbnail, rotation: rotation, flipEnabled: vm.canFlip,
                        height: height,
@@ -556,6 +573,109 @@ struct MatchVideoBar: View {
         .buttonStyle(PressableStyle())
         .padding(.horizontal, 10)
         .padding(.vertical, 2)
+    }
+}
+
+// MARK: - SAGI PRE-MATCH MEDIA
+
+struct PreMatchMediaBar: View {
+    @ObservedObject var vm: CameraViewModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                if vm.mode != .preMatchPhoto { vm.setMode(.preMatchPhoto) }
+            } label: {
+                Text("阵容照片")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(vm.mode == .preMatchPhoto ? Color.black : Color.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(vm.mode == .preMatchPhoto ? LumenColors.accent : Color.black.opacity(0.42)))
+            }
+
+            Button {
+                if vm.mode != .preMatchVideo { vm.setMode(.preMatchVideo) }
+            } label: {
+                Text("阵容视频")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(vm.mode == .preMatchVideo ? Color.black : Color.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(vm.mode == .preMatchVideo ? LumenColors.accent : Color.black.opacity(0.42)))
+            }
+
+            if vm.mode == .preMatchVideo {
+                ForEach(PreMatchClipLength.allCases) { length in
+                    Button {
+                        vm.setPreMatchClipLength(length)
+                    } label: {
+                        Text(length.label)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(vm.preMatchClipLength == length ? Color.black : Color.white)
+                            .padding(.horizontal, 8).padding(.vertical, 7)
+                            .background(Capsule().fill(vm.preMatchClipLength == length ? LumenColors.accent : Color.black.opacity(0.42)))
+                    }
+                }
+            } else {
+                Text("2×")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Capsule().fill(Color.black.opacity(0.42)))
+            }
+
+            Button {
+                vm.remeasurePreMatchMedia()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Color.black.opacity(0.42)))
+            }
+            .accessibilityLabel("PRE-MATCH重新测光")
+        }
+        .buttonStyle(PressableStyle())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
+    }
+}
+
+struct PreMatchGuideOverlay: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let frameW = min(w * 0.58, h * 0.48)
+            let frameH = min(h * 0.76, frameW * 1.65)
+            let x = (w - frameW) / 2
+            let y = (h - frameH) / 2
+            ZStack {
+                RoundedRectangle(cornerRadius: 24)
+                    .stroke(Color.white.opacity(0.48), style: StrokeStyle(lineWidth: 1.2, dash: [7, 7]))
+                    .frame(width: frameW, height: frameH)
+                    .position(x: w / 2, y: h / 2)
+
+                Path { p in
+                    let eyeY = y + frameH * 0.23
+                    p.move(to: CGPoint(x: x + frameW * 0.18, y: eyeY))
+                    p.addLine(to: CGPoint(x: x + frameW * 0.82, y: eyeY))
+                    p.move(to: CGPoint(x: w / 2, y: y))
+                    p.addLine(to: CGPoint(x: w / 2, y: y + frameH))
+                }
+                .stroke(Color.white.opacity(0.32), lineWidth: 1)
+
+                VStack(spacing: 2) {
+                    Text("PRE-MATCH")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("头部保持在线内 · 身体居中")
+                        .font(.system(size: 9, weight: .medium))
+                }
+                .foregroundStyle(Color.white.opacity(0.82))
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(Capsule().fill(Color.black.opacity(0.28)))
+                .position(x: w / 2, y: max(24, y - 14))
+            }
+        }
     }
 }
 
