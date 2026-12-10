@@ -23,10 +23,27 @@ enum SportsPhotoPreset: String, CaseIterable, Identifiable {
         case .closeup: return 1.0 / 640.0
         }
     }
-    var denominator: Int {
-        Int((1.0 / shutter).rounded())
+    /// Slowest shutter the automatic low-light fallback may use.
+    var lowLightLimit: Double {
+        switch self {
+        case .shot: return 1.0 / 800.0
+        case .duel: return 1.0 / 640.0
+        case .closeup: return 1.0 / 320.0
+        }
     }
-    var burstFrames: Int { 3 }
+    var denominator: Int { Int((1.0 / shutter).rounded()) }
+    var burstFrames: Int {
+        switch self {
+        case .shot, .duel: return 5
+        case .closeup: return 3
+        }
+    }
+}
+
+enum MatchExposureMode: String, CaseIterable, Identifiable {
+    case autoProtect = "自动防爆"
+    case nd180 = "ND 180°"
+    var id: String { rawValue }
 }
 
 enum Sheet: String, Identifiable {
@@ -77,6 +94,8 @@ final class CameraViewModel: ObservableObject {
     @Published var flash: FlashMode = .off
     @Published var proParam: ProParam?
     @Published var sportsPreset: SportsPhotoPreset = .shot
+    @Published var matchExposureMode: MatchExposureMode = .autoProtect
+    @Published var matchWBLock = true
     @Published var live = LiveInfo()
     @Published var recording = false
     @Published var recordSeconds = 0
@@ -366,6 +385,7 @@ final class CameraViewModel: ObservableObject {
             currentLensID = id
             controls.zoom = s.deviceZoom
             zoomFactor = s.factor
+            if mode == .sportsPhoto { pendingSportsPresetApply = true }
             reconfigure()
         } else {
             controls.zoom = s.deviceZoom
@@ -459,6 +479,29 @@ final class CameraViewModel: ObservableObject {
         applySportsPresetExposure(preset)
     }
 
+    func selectMatchExposureMode(_ mode: MatchExposureMode) {
+        guard self.mode == .matchVideo, !recording else { return }
+        matchExposureMode = mode
+        Haptics.tick()
+        applyMatchVideoExposure()
+    }
+
+    func toggleMatchWBLock() {
+        guard mode == .matchVideo, !recording else { return }
+        matchWBLock.toggle()
+        Haptics.tick()
+        applyMatchVideoExposure()
+    }
+
+    func remeasureFootballExposure() {
+        guard !recording else { return }
+        if mode == .sportsPhoto {
+            applySportsPresetExposure(sportsPreset)
+        } else if mode == .matchVideo {
+            applyMatchVideoExposure()
+        }
+    }
+
     /// SAGI V0.2.2 exposure strategy:
     /// Keep continuous AE active until the scene is actually stable, then lock football
     /// exposure. This avoids locking an overexposed first frame immediately after a mode switch.
@@ -522,6 +565,18 @@ final class CameraViewModel: ObservableObject {
         }
     }
 
+    private func protectedMatchShutter(required: Double,
+                                         preferred: Double,
+                                         config cfg: CameraService.ConfigResult) -> Double {
+        // Standard football shutter steps keep behaviour predictable. 1/100 remains
+        // the 50 fps / 180° baseline; faster steps are only a strong-light fallback.
+        let denominators: [Double] = [100, 200, 400, 800, 1600, 3200, 6400, 8000]
+        let candidates = denominators.map { 1.0 / $0 }.filter {
+            cfg.shutterRange.contains($0) && $0 <= preferred + 1e-9 && $0 <= required + 1e-9
+        }
+        return candidates.max() ?? cfg.shutterRange.lowerBound
+    }
+
     private func lockMeteredFootballExposure(preferredShutter: Double,
                                              config cfg: CameraService.ConfigResult,
                                              sportsPreset: SportsPhotoPreset?,
@@ -530,20 +585,50 @@ final class CameraViewModel: ObservableObject {
         let maxISO = cfg.isoRange.upperBound
         let autoISO = live.iso > 0 ? live.iso : minISO
         let autoShutter = live.shutter > 0 ? live.shutter : preferredShutter
-
-        // With a fixed aperture, ISO × exposure time is a useful local exposure estimate.
         let sceneExposure = max(Double(autoISO) * autoShutter, 1e-9)
+
         var shutter = min(max(preferredShutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
         var iso = Float(sceneExposure / max(shutter, 1e-9))
         var brightProtection = false
+        var lowLight = false
+        var ndTooWeak = false
+        var ndTooDark = false
 
-        // Bright sun: preferred shutter would need an ISO lower than the hardware minimum.
-        // Shorten shutter until the minimum ISO can hold the highlights.
-        if iso < minISO {
-            brightProtection = true
-            shutter = sceneExposure / Double(minISO)
-            shutter = min(max(shutter, cfg.shutterRange.lowerBound), min(preferredShutter, cfg.shutterRange.upperBound))
-            iso = Float(sceneExposure / max(shutter, 1e-9))
+        if let preset = sportsPreset {
+            // Bright sun: never let the requested shutter force ISO below hardware minimum.
+            if iso < minISO {
+                brightProtection = true
+                shutter = sceneExposure / Double(minISO)
+                shutter = min(max(shutter, cfg.shutterRange.lowerBound), min(preferredShutter, cfg.shutterRange.upperBound))
+                iso = Float(sceneExposure / max(shutter, 1e-9))
+            }
+
+            // Low light: 3200 is a soft quality ceiling. Slow the shutter only as far as
+            // the football-action floor, then allow more ISO if the scene still needs it.
+            let softISO = min(maxISO, Float(3200))
+            if iso > softISO {
+                lowLight = true
+                let needed = sceneExposure / Double(max(softISO, 1))
+                shutter = min(max(needed, preferredShutter), preset.lowLightLimit)
+                shutter = min(max(shutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+                iso = Float(sceneExposure / max(shutter, 1e-9))
+            }
+        } else if fps != nil {
+            if matchExposureMode == .nd180 {
+                // ND mode deliberately preserves the 180° shutter. If the filter strength
+                // is wrong, tell the operator instead of silently changing motion rendering.
+                ndTooWeak = iso < minISO
+                ndTooDark = iso > maxISO
+            } else {
+                if iso < minISO {
+                    brightProtection = true
+                    let required = sceneExposure / Double(minISO)
+                    shutter = protectedMatchShutter(required: required, preferred: preferredShutter, config: cfg)
+                    iso = Float(sceneExposure / max(shutter, 1e-9))
+                } else if iso > maxISO {
+                    lowLight = true
+                }
+            }
         }
 
         iso = min(max(iso, minISO), maxISO)
@@ -553,18 +638,39 @@ final class CameraViewModel: ObservableObject {
         next.iso = iso
         next.lens = nil
         next.ev = 0
+        if fps != nil {
+            let k = live.kelvin
+            next.kelvin = matchWBLock && k >= 2000 && k <= 10000 ? k : nil
+            next.tint = 0
+        }
         setControls(next)
         footballMetering = false
 
         let denom = max(1, Int((1.0 / shutter).rounded()))
         if let preset = sportsPreset {
-            let prefix = brightProtection ? "强光防爆光" : preset.rawValue
-            toast("\(prefix) · 1/\(denom) · ISO \(Int(iso.rounded())) · \(preset.burstFrames)连拍")
-        } else if let fps {
             if brightProtection {
-                toast("MATCH VIDEO · 强光防爆光 1/\(denom) · ISO \(Int(iso.rounded())) · ND可恢复180°")
+                toast("强光防爆光 · 1/\(denom) · ISO \(Int(iso.rounded())) · ×\(preset.burstFrames)")
+            } else if lowLight {
+                toast("弱光保护 · 1/\(denom) · ISO \(Int(iso.rounded())) · ×\(preset.burstFrames)")
             } else {
-                toast("MATCH VIDEO · \(fps)fps · 180° · ISO \(Int(iso.rounded()))")
+                toast("\(preset.rawValue) · 1/\(denom) · ISO \(Int(iso.rounded())) · ×\(preset.burstFrames)")
+            }
+        } else if let fps {
+            let wb = matchWBLock && next.kelvin != nil ? " · WB锁" : ""
+            if matchExposureMode == .nd180 {
+                if ndTooWeak {
+                    toast("ND不足 · 保持180° · 请加深ND\(wb)")
+                } else if ndTooDark {
+                    toast("ND过深/光线不足 · 保持180°\(wb)")
+                } else {
+                    toast("ND 180° · \(fps)fps · 1/\(denom) · ISO \(Int(iso.rounded()))\(wb)")
+                }
+            } else if brightProtection {
+                toast("自动防爆 · 1/\(denom) · ISO \(Int(iso.rounded())) · 强光建议ND\(wb)")
+            } else if lowLight {
+                toast("MATCH VIDEO · 弱光 · ISO \(Int(iso.rounded()))\(wb)")
+            } else {
+                toast("MATCH VIDEO · \(fps)fps · 180° · ISO \(Int(iso.rounded()))\(wb)")
             }
         }
     }
@@ -891,17 +997,13 @@ final class CameraViewModel: ObservableObject {
                 sportsCtx.settings.photoEngine = .apple
                 sportsCtx.settings.saveRaw = false
                 sportsCtx.settings.maxResolution = false
-                var last = CaptureOutput(message: "")
                 let count = sportsPreset.burstFrames
-                for i in 0..<count {
-                    busyText = "\(sportsPreset.rawValue) 连拍 \(i + 1)/\(count)"
-                    progress = Float(i) / Float(max(1, count))
-                    last = try await pipeline.apple(ctx: sportsCtx, flash: .off, mode: .sportsPhoto, aperture: 0)
-                    thumbnail = last.thumbnail ?? thumbnail
-                }
+                busyText = "\(sportsPreset.rawValue) 快速连拍 ×\(count)"
+                progress = 0.25
+                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count)
                 progress = 1
-                out = CaptureOutput(thumbnail: last.thumbnail, preview: last.preview,
-                                    message: "\(sportsPreset.rawValue) · \(count)连拍")
+                out = CaptureOutput(thumbnail: burst.thumbnail, preview: burst.preview,
+                                    message: "\(sportsPreset.rawValue) · 快速连拍 ×\(count)")
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
