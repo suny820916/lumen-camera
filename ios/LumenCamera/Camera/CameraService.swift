@@ -370,7 +370,7 @@ final class CameraService: NSObject {
         } else {
             guard session.canAddOutput(photoOutput) else { throw CameraError.noDevice }
             session.addOutput(photoOutput)
-            photoOutput.maxPhotoQualityPrioritization = .quality
+            photoOutput.maxPhotoQualityPrioritization = mode == .sportsPhoto ? .speed : .quality
             let dims = device.activeFormat.supportedMaxPhotoDimensions
             if let biggest = dims.max(by: { Self.area($0) < Self.area($1) }) {
                 let twelve = dims.filter { Self.area($0) <= 13_000_000 }
@@ -387,6 +387,9 @@ final class CameraService: NSObject {
             }
             if photoOutput.isZeroShutterLagSupported { photoOutput.isZeroShutterLagEnabled = true }
             if photoOutput.isResponsiveCaptureSupported { photoOutput.isResponsiveCaptureEnabled = true }
+            if photoOutput.isFastCapturePrioritizationSupported {
+                photoOutput.isFastCapturePrioritizationEnabled = mode == .sportsPhoto
+            }
             addAnalysisOutput(nativeFormat: false)
         }
         if #available(iOS 18.0, *) { configureCameraControl(device) }
@@ -653,6 +656,43 @@ final class CameraService: NSObject {
                 }
                 self.inFlight.insert(delegate)
                 self.photoOutput.capturePhoto(with: settings, delegate: delegate)
+            }
+        }
+    }
+
+    /// SAGI Sports Photo rapid burst: enqueue all processed-photo requests back-to-back
+    /// before saving them. Responsive/fast capture prioritization keeps shutter lag low.
+    func captureRapid(_ settings: [AVCapturePhotoSettings]) async throws -> [[AVCapturePhoto]] {
+        guard !settings.isEmpty else { return [] }
+        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[[AVCapturePhoto]], Error>) in
+            queue.async {
+                self.rotateConnection()
+                var remaining = settings.count
+                var results = Array(repeating: [AVCapturePhoto](), count: settings.count)
+                var firstError: Error?
+                var resumed = false
+
+                for (index, setting) in settings.enumerated() {
+                    let delegate = PhotoDelegate()
+                    delegate.done = { [weak self, weak delegate] photos, error in
+                        guard let self else { return }
+                        self.queue.async {
+                            if let delegate { self.inFlight.remove(delegate) }
+                            results[index] = photos
+                            if firstError == nil { firstError = error }
+                            remaining -= 1
+                            guard remaining == 0, !resumed else { return }
+                            resumed = true
+                            if let firstError {
+                                cont.resume(throwing: firstError)
+                            } else {
+                                cont.resume(returning: results)
+                            }
+                        }
+                    }
+                    self.inFlight.insert(delegate)
+                    self.photoOutput.capturePhoto(with: setting, delegate: delegate)
+                }
             }
         }
     }
