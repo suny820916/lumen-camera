@@ -307,6 +307,8 @@ final class PhotoPipeline {
 
         let brightnesses = metrics.map(\.brightness).sorted()
         let medianBrightness = brightnesses[brightnesses.count / 2]
+        let brightnessRange = (brightnesses.last ?? medianBrightness) - (brightnesses.first ?? medianBrightness)
+        let flickerDetected = brightnessRange > max(18, medianBrightness * 0.16)
         let maxSharpness = max(metrics.map(\.sharpness).max() ?? 0, 0.001)
         let minSharpness = metrics.map(\.sharpness).min() ?? 0
         let sharpRange = max(maxSharpness - minSharpness, 0.001)
@@ -322,7 +324,10 @@ final class PhotoPipeline {
             let exposure = max(0, 1.0 - exposureDelta / 70.0)
             let clippingPenalty = min(1.0, (m.highlightClip + m.shadowClip) * 3.0)
             let contrast = min(max(m.contrast / 55.0, 0), 1)
-            let quality = sharp * 0.70 + exposure * 0.20 + contrast * 0.10 - clippingPenalty * 0.20
+            // Under LED flicker, exposure consistency matters more than tiny sharpness gains.
+            let sharpWeight = flickerDetected ? 0.60 : 0.70
+            let exposureWeight = flickerDetected ? 0.30 : 0.20
+            let quality = sharp * sharpWeight + exposure * exposureWeight + contrast * 0.10 - clippingPenalty * 0.20
             qualities.append(quality)
 
             let tooSoft = m.sharpness < maxSharpness * 0.52
@@ -350,8 +355,9 @@ final class PhotoPipeline {
         let picks = pickIndices.map { "#\($0 + 1)" }.joined(separator: " ")
         let rejected = recommendable.filter { !$0 }.count
         let rejectText = rejected > 0 ? " · 淘汰候选 \(rejected)" : ""
-        let message = String(format: "SPORTS BEST · %d张 · %.1f张/秒 · BEST #%d · PICK %@%@",
-                             prepared.count, fps, bestIndex + 1, picks, rejectText)
+        let flickerText = flickerDetected ? " · 检测到频闪/已避开异常曝光" : ""
+        let message = String(format: "SPORTS BEST · %d张 · %.1f张/秒 · BEST #%d · PICK %@%@%@",
+                             prepared.count, fps, bestIndex + 1, picks, rejectText, flickerText)
         return Self.outputFromEncoded(prepared[bestIndex].data, message: message)
     }
 
