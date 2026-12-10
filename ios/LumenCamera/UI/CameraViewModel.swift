@@ -150,6 +150,7 @@ final class CameraViewModel: ObservableObject {
     private var pendingSportsPresetApply = false
     private var pendingMatchPresetApply = false
     private var exposureMeterTask: Task<Void, Never>?
+    private var sportsFastBurstRequested = false
 
     private var usesPhysicalLens: Bool { !front && !mode.isVideo && mode != .portrait }
     private var currentLens: Lens? { lenses.first { $0.id == currentLensID } ?? lenses.first }
@@ -935,6 +936,16 @@ final class CameraViewModel: ObservableObject {
     }
 
     // ---- shutter ----------------------------------------------------------------------------
+    func sportsFastBurst() {
+        guard mode == .sportsPhoto, !busy, !footballMetering else {
+            Haptics.reject()
+            if footballMetering { toast("测光中，稳定后再拍") }
+            return
+        }
+        sportsFastBurstRequested = true
+        shutter()
+    }
+
     func shutter() {
         guard cameraAvailable else { Haptics.reject(); toast("This device has no camera to capture with"); return }
         if footballMetering && (mode == .sportsPhoto || mode == .matchVideo) {
@@ -989,6 +1000,8 @@ final class CameraViewModel: ObservableObject {
         }
         let ctx = shotContext()
         let raw = config?.bayerRaw == true
+        let fastSportsBurst = sportsFastBurstRequested
+        sportsFastBurstRequested = false
         do {
             let out: CaptureOutput
             switch mode {
@@ -997,13 +1010,14 @@ final class CameraViewModel: ObservableObject {
                 sportsCtx.settings.photoEngine = .apple
                 sportsCtx.settings.saveRaw = false
                 sportsCtx.settings.maxResolution = false
-                let count = sportsPreset.burstFrames
-                busyText = "\(sportsPreset.rawValue) 快速连拍 ×\(count)"
-                progress = 0.25
-                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count)
+                let count = fastSportsBurst ? 10 : sportsPreset.burstFrames
+                let modeName = fastSportsBurst ? "极速连拍" : "高清连拍"
+                busyText = "\(sportsPreset.rawValue) · \(modeName) ×\(count)"
+                progress = 0.2
+                let burst = try await pipeline.sportsBurst(ctx: sportsCtx, count: count, fastAction: fastSportsBurst)
                 progress = 1
                 out = CaptureOutput(thumbnail: burst.thumbnail, preview: burst.preview,
-                                    message: "\(sportsPreset.rawValue) · 快速连拍 ×\(count)")
+                                    message: "\(sportsPreset.rawValue) · \(burst.message)")
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
