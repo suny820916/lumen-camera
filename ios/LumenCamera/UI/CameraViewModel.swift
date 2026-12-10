@@ -103,6 +103,7 @@ final class CameraViewModel: ObservableObject {
     @Published var shutterTick = 0
     @Published var cameraAvailable = true
     @Published var thermalWarning = false
+    @Published var footballMetering = false
     @Published var settings = AppSettings.load() {
         didSet {
             settings.save()
@@ -419,6 +420,7 @@ final class CameraViewModel: ObservableObject {
     func setMode(_ m: CaptureMode) {
         guard !recording, !busy, m != mode else { return }
         exposureMeterTask?.cancel()
+        footballMetering = false
         let wasPhysical = usesPhysicalLens
         mode = m
         proParam = nil
@@ -457,11 +459,9 @@ final class CameraViewModel: ObservableObject {
         applySportsPresetExposure(preset)
     }
 
-    /// SAGI V0.2.1 exposure strategy:
-    /// 1) return to continuous AE briefly so live ISO/shutter reflect the actual scene;
-    /// 2) lock the preferred football shutter;
-    /// 3) if that shutter would require ISO below the camera minimum, shorten shutter
-    ///    further instead of clipping highlights.
+    /// SAGI V0.2.2 exposure strategy:
+    /// Keep continuous AE active until the scene is actually stable, then lock football
+    /// exposure. This avoids locking an overexposed first frame immediately after a mode switch.
     private func beginSceneMetering(preferredShutter: Double, sportsPreset: SportsPhotoPreset? = nil, fps: Int? = nil) {
         guard let cfg = config, cfg.customExposure else {
             toast("当前镜头不支持足球模式手动曝光")
@@ -475,11 +475,46 @@ final class CameraViewModel: ObservableObject {
         auto.lens = nil
         setControls(auto)
 
+        footballMetering = true
+        toast(fps == nil ? "SPORTS PHOTO · 测光中…" : "MATCH VIDEO · 测光中…")
+
         exposureMeterTask?.cancel()
         exposureMeterTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 800_000_000)
-            guard !Task.isCancelled, let self else { return }
-            guard let current = self.config, current.customExposure else { return }
+            guard let self else { return }
+
+            var lastSceneExposure: Double?
+            var stableSamples = 0
+
+            // Live telemetry updates every ~200 ms. Require three close samples, with
+            // a bounded fallback so the camera never gets stuck in a metering state.
+            for _ in 0..<10 {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !Task.isCancelled else {
+                    self.footballMetering = false
+                    return
+                }
+
+                let iso = self.live.iso
+                let shutter = self.live.shutter
+                guard iso > 0, shutter > 0 else { continue }
+
+                let sceneExposure = Double(iso) * shutter
+                if let previous = lastSceneExposure {
+                    let ratio = max(sceneExposure, previous) / max(min(sceneExposure, previous), 1e-9)
+                    stableSamples = ratio <= 1.12 ? stableSamples + 1 : 0
+                }
+                lastSceneExposure = sceneExposure
+
+                if stableSamples >= 2 { break }
+            }
+
+            guard !Task.isCancelled,
+                  let current = self.config,
+                  current.customExposure else {
+                self.footballMetering = false
+                return
+            }
+
             self.lockMeteredFootballExposure(preferredShutter: preferredShutter,
                                              config: current,
                                              sportsPreset: sportsPreset,
@@ -519,6 +554,7 @@ final class CameraViewModel: ObservableObject {
         next.lens = nil
         next.ev = 0
         setControls(next)
+        footballMetering = false
 
         let denom = max(1, Int((1.0 / shutter).rounded()))
         if let preset = sportsPreset {
@@ -795,6 +831,11 @@ final class CameraViewModel: ObservableObject {
     // ---- shutter ----------------------------------------------------------------------------
     func shutter() {
         guard cameraAvailable else { Haptics.reject(); toast("This device has no camera to capture with"); return }
+        if footballMetering && (mode == .sportsPhoto || mode == .matchVideo) {
+            Haptics.reject()
+            toast("测光中，稳定后再拍")
+            return
+        }
         if busy {
             if mode == .astro { astroCancel.value = true }
             return
