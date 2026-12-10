@@ -23,3 +23,9 @@ Built from the validated SAGI Lumen V0.1 physical-camera baseline.
 ## Safety
 - Original PHOTO / VIDEO / PRO / PRO VIDEO / PORTRAIT / ASTRO remain available.
 - V0.1 branch remains untouched and is the rollback baseline.
+
+
+## V0.2.1 outdoor exposure fix
+- Wait ~0.8 s for continuous AE to stabilize before locking football exposure.
+- Sports Photo: if preferred shutter would require ISO below hardware minimum, automatically shorten shutter to protect highlights.
+- Match Video: prefer 180° shutter; in strong sun, shorten shutter to prevent clipping and show an ND reminder if the user wants to keep 180°.
