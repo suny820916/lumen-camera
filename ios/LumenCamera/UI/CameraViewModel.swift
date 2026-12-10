@@ -10,6 +10,25 @@ enum ProParam: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum SportsPhotoPreset: String, CaseIterable, Identifiable {
+    case shot = "射门"
+    case duel = "对抗"
+    case closeup = "特写"
+
+    var id: String { rawValue }
+    var shutter: Double {
+        switch self {
+        case .shot: return 1.0 / 1600.0
+        case .duel: return 1.0 / 1000.0
+        case .closeup: return 1.0 / 640.0
+        }
+    }
+    var denominator: Int {
+        Int((1.0 / shutter).rounded())
+    }
+    var burstFrames: Int { 3 }
+}
+
 enum Sheet: String, Identifiable {
     case settings, hardware, more, presets, gallery
     var id: String { rawValue }
@@ -41,7 +60,7 @@ final class CancelFlag: @unchecked Sendable {
 
 @MainActor
 final class CameraViewModel: ObservableObject {
-    static let modes: [CaptureMode] = [.astro, .portrait, .photo, .video, .pro, .proVideo]
+    static let modes: [CaptureMode] = [.photo, .sportsPhoto, .video, .matchVideo, .pro, .proVideo, .portrait, .astro]
 
     // ---- state -------------------------------------------------------------------------
     @Published var ready = false
@@ -57,6 +76,7 @@ final class CameraViewModel: ObservableObject {
     @Published var controls = ManualControls()
     @Published var flash: FlashMode = .off
     @Published var proParam: ProParam?
+    @Published var sportsPreset: SportsPhotoPreset = .shot
     @Published var live = LiveInfo()
     @Published var recording = false
     @Published var recordSeconds = 0
@@ -107,6 +127,8 @@ final class CameraViewModel: ObservableObject {
     private var messageTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
     private var focusEpoch = 0
+    private var pendingSportsPresetApply = false
+    private var pendingMatchPresetApply = false
 
     private var usesPhysicalLens: Bool { !front && !mode.isVideo && mode != .portrait }
     private var currentLens: Lens? { lenses.first { $0.id == currentLensID } ?? lenses.first }
@@ -207,11 +229,9 @@ final class CameraViewModel: ObservableObject {
         switch mode {
         case .video:
             return CameraService.backVirtual() ?? currentLens?.device
-        case .proVideo:
-            // SAGI Lumen V0.1: force the physical 1× wide camera in Pro Video.
-            // The virtual triple-camera device on iPhone 16 Pro reports that custom
-            // exposure is unavailable, which disables manual ISO and shutter speed.
-            // Keeping normal Video on the virtual camera preserves upstream behaviour.
+        case .proVideo, .matchVideo:
+            // SAGI: Pro Video and Match Video use the physical 1× wide camera so
+            // AVFoundation exposes custom ISO/shutter control on iPhone 16 Pro.
             return lenses.first { $0.device.deviceType == .builtInWideAngleCamera }?.device
                 ?? currentLens?.device
                 ?? CameraService.backVirtual()
@@ -223,7 +243,13 @@ final class CameraViewModel: ObservableObject {
     }
 
     private func pickVideoMode(_ modes: [VideoModeOption]) -> VideoModeOption? {
-        modes.first { $0.id == settings.videoModeKey }
+        if mode == .matchVideo {
+            return modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 50 }
+                ?? modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 60 }
+                ?? modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 30 }
+                ?? modes.first
+        }
+        return modes.first { $0.id == settings.videoModeKey }
             ?? modes.first { $0.width == 3840 && $0.height == 2160 && $0.fps == 30 }
             ?? modes.first { $0.width == 1920 && $0.fps == 30 }
             ?? modes.first
@@ -240,7 +266,8 @@ final class CameraViewModel: ObservableObject {
         let mode = self.mode, st = settings
         let modes = mode.isVideo ? CameraService.videoModes(for: device) : videoModes
         let vmode = mode.isVideo ? pickVideoMode(modes) : nil
-        let stops = usesPhysicalLens ? CameraService.photoZoomStops(lenses)
+        let stops = usesPhysicalLens
+            ? (mode == .sportsPhoto ? CameraService.sportsPhotoZoomStops(lenses) : CameraService.photoZoomStops(lenses))
             : CameraService.virtualZoomStops(device, digital: !front && mode != .portrait)
         zoomStops = stops
         if resetZoom {
@@ -266,6 +293,14 @@ final class CameraViewModel: ObservableObject {
                     self.config = result
                     if !mode.isVideo { self.videoModes = result.videoModes }
                     self.previewAspect = mode.isVideo ? result.previewAspect : st.aspect.viewfinder
+                    if self.pendingSportsPresetApply && mode == .sportsPhoto {
+                        self.pendingSportsPresetApply = false
+                        self.applySportsPresetExposure(self.sportsPreset)
+                    }
+                    if self.pendingMatchPresetApply && mode == .matchVideo {
+                        self.pendingMatchPresetApply = false
+                        self.applyMatchVideoExposure()
+                    }
                     if st.photoEngine == .proRAW && !result.proRAW && !mode.isVideo {
                         self.toast("Apple ProRAW is not offered by this camera")
                     } else if mode == .astro && !result.bayerRaw {
@@ -396,9 +431,66 @@ final class CameraViewModel: ObservableObject {
             controls.tint = 0
             controls.ev = 0
         }
+        if m == .sportsPhoto || m == .matchVideo {
+            front = false
+            currentLensID = lenses.first { $0.device.deviceType == .builtInWideAngleCamera }?.id ?? currentLensID
+            controls.iso = nil
+            controls.shutter = nil
+            controls.lens = nil
+            controls.kelvin = nil
+            controls.tint = 0
+            controls.ev = 0
+            pendingSportsPresetApply = m == .sportsPhoto
+            pendingMatchPresetApply = m == .matchVideo
+        }
         if m == .astro && front { front = false }
         if flash == .torch && !m.isVideo { flash = .off }
-        reconfigure(resetZoom: wasPhysical != usesPhysicalLens || m == .portrait)
+        reconfigure(resetZoom: wasPhysical != usesPhysicalLens || m == .portrait || m == .sportsPhoto || m == .matchVideo)
+    }
+
+    func selectSportsPreset(_ preset: SportsPhotoPreset) {
+        guard mode == .sportsPhoto else { return }
+        sportsPreset = preset
+        Haptics.tick()
+        applySportsPresetExposure(preset)
+    }
+
+    private func meteredISO(targetShutter: Double, config cfg: CameraService.ConfigResult) -> Float {
+        let measuredISO = live.iso > 0 ? live.iso : max(cfg.isoRange.lowerBound, 100)
+        let measuredShutter = live.shutter > 0 ? live.shutter : targetShutter
+        let estimated = measuredISO * Float(measuredShutter / max(targetShutter, 1e-6))
+        return min(max(estimated, cfg.isoRange.lowerBound), cfg.isoRange.upperBound)
+    }
+
+    private func applySportsPresetExposure(_ preset: SportsPhotoPreset) {
+        guard mode == .sportsPhoto, let cfg = config, cfg.customExposure else {
+            toast("当前镜头不支持运动摄影手动快门")
+            return
+        }
+        let shutter = min(max(preset.shutter, cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+        var next = controls
+        next.shutter = shutter
+        next.iso = meteredISO(targetShutter: shutter, config: cfg)
+        next.lens = nil
+        next.ev = 0
+        setControls(next)
+        toast("\(preset.rawValue) · 1/\(preset.denominator) · \(preset.burstFrames)连拍")
+    }
+
+    private func applyMatchVideoExposure() {
+        guard mode == .matchVideo, let cfg = config, cfg.customExposure else {
+            toast("当前镜头不支持比赛视频手动快门")
+            return
+        }
+        let fps = selectedVideo?.fps ?? 50
+        let shutter = min(max(1.0 / (Double(fps) * 2.0), cfg.shutterRange.lowerBound), cfg.shutterRange.upperBound)
+        var next = controls
+        next.shutter = shutter
+        next.iso = meteredISO(targetShutter: shutter, config: cfg)
+        next.lens = nil
+        next.ev = 0
+        setControls(next)
+        toast("MATCH VIDEO · \(fps)fps · 180°")
     }
 
     func swipeMode(_ dir: Int) {
@@ -694,6 +786,22 @@ final class CameraViewModel: ObservableObject {
         do {
             let out: CaptureOutput
             switch mode {
+            case .sportsPhoto:
+                var sportsCtx = ctx
+                sportsCtx.settings.photoEngine = .apple
+                sportsCtx.settings.saveRaw = false
+                sportsCtx.settings.maxResolution = false
+                var last = CaptureOutput(message: "")
+                let count = sportsPreset.burstFrames
+                for i in 0..<count {
+                    busyText = "\(sportsPreset.rawValue) 连拍 \(i + 1)/\(count)"
+                    progress = Float(i) / Float(max(1, count))
+                    last = try await pipeline.apple(ctx: sportsCtx, flash: .off, mode: .sportsPhoto, aperture: 0)
+                    thumbnail = last.thumbnail ?? thumbnail
+                }
+                progress = 1
+                out = CaptureOutput(thumbnail: last.thumbnail, preview: last.preview,
+                                    message: "\(sportsPreset.rawValue) · \(count)连拍")
             case .astro:
                 guard raw else { throw CameraError.noRaw }
                 astroCancel.value = false
