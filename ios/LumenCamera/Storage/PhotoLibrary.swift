@@ -91,6 +91,45 @@ enum PhotoLibrary {
     }
 }
 
+
+/// Local, non-destructive labels for SAGI SPORTS BEST selections.
+/// Photos are never deleted by the ranking engine; BEST/PICK only guides the operator.
+enum SportsBestStore {
+    private static let key = "sagiSportsBestLabels"
+    private static let maxEntries = 1200
+
+    static func mark(assetIDs: [String], bestIndex: Int, pickIndices: [Int]) {
+        guard !assetIDs.isEmpty else { return }
+        var labels = UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
+
+        for (i, id) in assetIDs.enumerated() {
+            labels.removeValue(forKey: id)
+            if i == bestIndex {
+                labels[id] = "BEST"
+            } else if pickIndices.contains(i) {
+                labels[id] = "PICK"
+            }
+        }
+
+        if labels.count > maxEntries {
+            let alive = Set(LumenAssets.ids.prefix(maxEntries))
+            labels = labels.filter { alive.contains($0.key) }
+        }
+        UserDefaults.standard.set(labels, forKey: key)
+    }
+
+    static func badge(for assetID: String) -> String? {
+        (UserDefaults.standard.dictionary(forKey: key) as? [String: String])?[assetID]
+    }
+
+    static func remove(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        var labels = UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
+        for id in ids { labels.removeValue(forKey: id) }
+        UserDefaults.standard.set(labels, forKey: key)
+    }
+}
+
 /// The library items Lumen created, newest first (the in-app gallery shows only these).
 enum LumenAssets {
     private static let key = "lumenAssets"
@@ -105,6 +144,7 @@ enum LumenAssets {
 
     static func remove(_ removed: Set<String>) {
         UserDefaults.standard.set(ids.filter { !removed.contains($0) }, forKey: key)
+        SportsBestStore.remove(removed)
     }
 
     /// Asks for read access (needed to show items again); Limited access still includes
