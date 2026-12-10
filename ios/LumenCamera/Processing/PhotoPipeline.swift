@@ -356,8 +356,8 @@ final class PhotoPipeline {
         let rejected = recommendable.filter { !$0 }.count
         let rejectText = rejected > 0 ? " · 淘汰候选 \(rejected)" : ""
         let flickerText = flickerDetected ? " · 检测到频闪/已避开异常曝光" : ""
-        let message = String(format: "SPORTS BEST · %d张 · %.1f张/秒 · BEST #%d · PICK %@%@%@",
-                             prepared.count, fps, bestIndex + 1, picks, rejectText, flickerText)
+        let rateText = String(format: "%.1f", fps)
+        let message = "SPORTS BEST · \(prepared.count)张 · \(rateText)张/秒 · BEST #\(bestIndex + 1) · PICK \(picks)\(rejectText)\(flickerText)"
         return Self.outputFromEncoded(prepared[bestIndex].data, message: message)
     }
 
