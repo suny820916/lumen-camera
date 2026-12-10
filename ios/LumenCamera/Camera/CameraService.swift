@@ -6,8 +6,9 @@ import UIKit
 enum CaptureMode: String, CaseIterable, Identifiable {
     case astro = "ASTRO", portrait = "PORTRAIT", photo = "PHOTO", video = "VIDEO", pro = "PRO", proVideo = "PRO VIDEO"
     case sportsPhoto = "SPORTS PHOTO", matchVideo = "MATCH VIDEO"
+    case preMatchPhoto = "PRE-MATCH PHOTO", preMatchVideo = "PRE-MATCH VIDEO"
     var id: String { rawValue }
-    var isVideo: Bool { self == .video || self == .proVideo || self == .matchVideo }
+    var isVideo: Bool { self == .video || self == .proVideo || self == .matchVideo || self == .preMatchVideo }
     var isPro: Bool { self == .pro || self == .proVideo || self == .sportsPhoto || self == .matchVideo }
 }
 
@@ -609,6 +610,31 @@ final class CameraService: NSObject {
                 if d.isExposurePointOfInterestSupported { d.exposurePointOfInterest = centre }
                 if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure }
             }
+        }
+    }
+
+    /// PRE-MATCH MEDIA: keep continuous AF, but freeze exposure and white balance
+    /// after the lineup position has been metered so every player's asset matches.
+    func lockAutoExposureAndWhiteBalance() {
+        queue.async {
+            guard let d = self.device, (try? d.lockForConfiguration()) != nil else { return }
+            defer { d.unlockForConfiguration() }
+            if d.isFocusModeSupported(.continuousAutoFocus) { d.focusMode = .continuousAutoFocus }
+            if d.isExposureModeSupported(.locked) { d.exposureMode = .locked }
+            if d.isWhiteBalanceModeSupported(.locked) {
+                let g = d.deviceWhiteBalanceGains
+                d.setWhiteBalanceModeLocked(with: g, completionHandler: nil)
+            }
+        }
+    }
+
+    func unlockAutoExposureAndWhiteBalance() {
+        queue.async {
+            guard let d = self.device, (try? d.lockForConfiguration()) != nil else { return }
+            defer { d.unlockForConfiguration() }
+            if d.isFocusModeSupported(.continuousAutoFocus) { d.focusMode = .continuousAutoFocus }
+            if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure }
+            if d.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) { d.whiteBalanceMode = .continuousAutoWhiteBalance }
         }
     }
 
