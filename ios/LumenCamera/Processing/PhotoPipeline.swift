@@ -233,7 +233,7 @@ final class PhotoPipeline {
                     .filter { CameraService.area($0) <= 13_000_000 }
                     .max { CameraService.area($0) < CameraService.area($1) }
                 s.maxPhotoDimensions = fast ?? out.maxPhotoDimensions
-                s.photoQualityPrioritization = .speed
+                s.photoQualityPrioritization = .balanced
             } else {
                 s.maxPhotoDimensions = out.maxPhotoDimensions
                 s.photoQualityPrioritization = .quality
