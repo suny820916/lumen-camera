@@ -247,6 +247,9 @@ struct CameraScreen: View {
                     StatusPill(text: Format.videoResolution(v.width, v.height), label: "Video resolution") { vm.cycleVideoResolution() }
                     StatusPill(text: "\(v.fps)", label: "Video frame rate") { vm.cycleVideoFps() }
                 }
+            } else if vm.mode == .sportsPhoto {
+                StatusPill(text: "\(vm.sportsPreset.rawValue) · 1/\(vm.sportsPreset.denominator) · ×\(vm.sportsPreset.burstFrames)",
+                           active: true, label: "Sports photo preset")
             } else if vm.mode == .portrait {
                 StatusPill(text: String(format: "ƒ %.1f", vm.settings.portraitAperture), active: vm.quick == .aperture,
                            label: "Portrait aperture") {
@@ -335,6 +338,9 @@ struct CameraScreen: View {
         VStack(spacing: 0) {
             Hint(text: vm.busy ? (vm.busyText.isEmpty ? nil : vm.busyText) : vm.message)
                 .padding(.bottom, 4)
+            if vm.mode == .sportsPhoto && !vm.controlsOpen {
+                SportsPhotoBar(vm: vm).transition(.opacity)
+            }
             if vm.mode.isPro, let cfg = vm.config, !vm.controlsOpen {
                 ProPanel(vm: vm, config: cfg).transition(.opacity)
             }
@@ -491,6 +497,40 @@ struct CameraScreen: View {
     }
 }
 
+// MARK: - SAGI Sports Photo
+
+struct SportsPhotoBar: View {
+    @ObservedObject var vm: CameraViewModel
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(SportsPhotoPreset.allCases) { preset in
+                Button {
+                    vm.selectSportsPreset(preset)
+                } label: {
+                    VStack(spacing: 1) {
+                        Text(preset.rawValue)
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("1/\(preset.denominator)")
+                            .font(.system(size: 11, weight: .medium))
+                            .opacity(0.82)
+                    }
+                    .foregroundStyle(vm.sportsPreset == preset ? Color.black : Color.white)
+                    .frame(minWidth: 74)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(vm.sportsPreset == preset ? LumenColors.accent : Color.black.opacity(0.42)))
+                    .overlay(Capsule().stroke(.white.opacity(vm.sportsPreset == preset ? 0 : 0.55), lineWidth: 1))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("\(preset.rawValue) 1/\(preset.denominator)")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 2)
+    }
+}
+
 // MARK: - Pro panel
 
 private let isoStops: [Float] = [25, 32, 40, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250,
@@ -506,7 +546,7 @@ struct ProPanel: View {
         let c = vm.controls
         let isoList = isoStops.filter { config.isoRange.contains($0) }
         // video: shutter angle (cinema convention), 180° = 1/(2·fps)
-        let angleFps: Int? = vm.mode == .proVideo ? vm.selectedVideo?.fps : nil
+        let angleFps: Int? = (vm.mode == .proVideo || vm.mode == .matchVideo) ? vm.selectedVideo?.fps : nil
         let shList = shutterList(angleFps)
         let shLabel: (Double) -> String = { t in Self.shutterLabel(t, angleFps) }
         let evList = stride(from: max(-4, config.evRange.lowerBound), through: min(4, config.evRange.upperBound) + 0.001,
