@@ -228,8 +228,16 @@ final class PhotoPipeline {
             bayer = true
         } else {
             s = AVCapturePhotoSettings(format: processed)
-            s.maxPhotoDimensions = out.maxPhotoDimensions
-            s.photoQualityPrioritization = .quality
+            if mode == .sportsPhoto, let d = camera.device {
+                let fast = d.activeFormat.supportedMaxPhotoDimensions
+                    .filter { CameraService.area($0) <= 13_000_000 }
+                    .max { CameraService.area($0) < CameraService.area($1) }
+                s.maxPhotoDimensions = fast ?? out.maxPhotoDimensions
+                s.photoQualityPrioritization = .speed
+            } else {
+                s.maxPhotoDimensions = out.maxPhotoDimensions
+                s.photoQualityPrioritization = .quality
+            }
         }
         if bayer, let d = camera.device {
             let small = d.activeFormat.supportedMaxPhotoDimensions.filter { CameraService.area($0) <= 13_000_000 }
