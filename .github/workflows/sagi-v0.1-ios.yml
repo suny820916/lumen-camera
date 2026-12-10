@@ -41,7 +41,7 @@ jobs:
   ios:
     name: iOS unsigned IPA
     needs: models
-    runs-on: macos-26
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
