@@ -4,7 +4,7 @@ name: SAGI Lumen V0.6 SPORTS BEST iOS Validation
 
 on:
   push:
-    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine, sagi-lumen-v0.5-prematch-media, sagi-lumen-v0.6-sports-best]
+    branches: [sagi-lumen-v0.1, sagi-lumen-v0.2, sagi-lumen-v0.3-football, sagi-lumen-v0.4-sports-engine, sagi-lumen-v0.5-prematch-media, sagi-lumen-v0.6-sports-best, sagi-lumen-v0.6-quick-launch]
   workflow_dispatch:
 
 permissions:
@@ -82,6 +82,7 @@ jobs:
           mkdir -p Payload ../dist
           APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' | head -n 1)"
           test -n "$APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP_PATH/Info.plist" | grep -x sagilumen
           cp -R "$APP_PATH" Payload/
           zip -qry "../dist/SAGI-Lumen-V0.6-${GITHUB_RUN_NUMBER}-unsigned.ipa" Payload
           ls -lah ../dist
