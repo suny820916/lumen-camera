@@ -264,7 +264,7 @@ final class CameraService: NSObject {
             let dci = dims.width == 4096 && dims.height == 2160
             guard abs(ratio - 16.0 / 9.0) < 0.02 || (abs(ratio - 4.0 / 3.0) < 0.02 && dims.width >= 1920) || dci else { continue }
             let maxFps = f.videoSupportedFrameRateRanges.map { $0.maxFrameRate }.max() ?? 30
-            for fps in fpsList where Double(fps) <= maxFps + 0.01 {
+            for fps in fpsList where Double(fps) <= maxFps + 0.01 && f.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= Double(fps) + 0.01 && $0.maxFrameRate >= Double(fps) - 0.01 }) {
                 out.insert(VideoModeOption(width: dims.width, height: dims.height, fps: fps))
             }
         }
@@ -368,7 +368,7 @@ final class CameraService: NSObject {
             try device.lockForConfiguration()
             if let fmt = pickVideoFormat(device, mode: videoMode, settings: settings) { device.activeFormat = fmt }
             let fps = Int32(videoMode?.fps ?? 30)
-            if device.activeFormat.videoSupportedFrameRateRanges.contains(where: { $0.maxFrameRate >= Double(fps) - 0.01 }) {
+            if device.activeFormat.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= Double(fps) + 0.01 && $0.maxFrameRate >= Double(fps) - 0.01 }) {
                 device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: fps)
                 device.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: fps)
             }
@@ -430,7 +430,7 @@ final class CameraService: NSObject {
         let matches = d.formats.filter { f in
             let dims = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
             guard dims.width == w, dims.height == h,
-                  f.videoSupportedFrameRateRanges.contains(where: { $0.maxFrameRate >= fps - 0.01 }) else { return false }
+                  f.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= fps + 0.01 && $0.maxFrameRate >= fps - 0.01 }) else { return false }
             let sub = CMFormatDescriptionGetMediaSubType(f.formatDescription)
             if settings.videoCodec.isProResRAW {
                 #if compiler(>=6.2)
