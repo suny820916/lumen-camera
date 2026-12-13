@@ -9,7 +9,13 @@ struct LumenApp: App {
         WindowGroup {
             CameraScreen(vm: vm, motion: vm.motion)
                 .preferredColorScheme(.dark)
-                .task { await vm.start() }
+                .task {
+                    await vm.start()
+                    applyPendingHardwareLaunch()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: SAGILumenHardwareLaunch.requestedNotification)) { _ in
+                    applyPendingHardwareLaunch()
+                }
                 .onChange(of: phase) { _, p in
                     switch p {
                     case .active: vm.onActive()
@@ -18,5 +24,12 @@ struct LumenApp: App {
                     }
                 }
         }
+    }
+
+    @MainActor
+    private func applyPendingHardwareLaunch() {
+        guard vm.ready else { return }
+        guard SAGILumenHardwareLaunch.consumePendingMode() == SAGILumenHardwareLaunch.sportsPhotoMode else { return }
+        vm.setMode(.sportsPhoto)
     }
 }
