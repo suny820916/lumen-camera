@@ -27,7 +27,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen
         PRODUCT_NAME: SAGI Lumen
-        MARKETING_VERSION: "0.7.1"
+        MARKETING_VERSION: "0.8.1"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: LumenCamera/Bridge/LumenCamera-Bridging-Header.h
@@ -42,9 +42,58 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+    dependencies:
+      - target: SAGILumenLockedCapture
+      - target: SAGILumenCaptureControl
     scheme:
       testTargets:
         - LumenCameraUITests
+  SAGILumenLockedCapture:
+    type: extensionkit-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: SAGILumenLockedCapture
+      - path: LumenCamera/HardwareLaunch/SAGILumenCaptureIntent.swift
+    dependencies:
+      - sdk: LockedCameraCapture.framework
+      - sdk: SwiftUI.framework
+      - sdk: UIKit.framework
+      - sdk: UniformTypeIdentifiers.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen.lockedcapture
+        PRODUCT_NAME: SAGI Lumen Capture
+        INFOPLIST_FILE: SAGILumenLockedCapture/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SAGILumenCaptureControl:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: SAGILumenCaptureControl
+      - path: LumenCamera/HardwareLaunch/SAGILumenCaptureIntent.swift
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+      - sdk: AVFoundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen.capturecontrol
+        PRODUCT_NAME: SAGI Lumen Capture Control
+        INFOPLIST_FILE: SAGILumenCaptureControl/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
+
   LumenCameraUITests:
     type: bundle.ui-testing
     platform: iOS
