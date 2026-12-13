@@ -50,7 +50,17 @@ jobs:
           path: coreml
       - name: Tools
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          set -e
+          curl -L --retry 3 --fail \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip \
+            -o /tmp/xcodegen.zip
+          rm -rf /tmp/xcodegen-unpacked
+          mkdir -p /tmp/xcodegen-unpacked
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-unpacked
+          XCODEGEN_BIN="$(find /tmp/xcodegen-unpacked -type f -name xcodegen | head -n 1)"
+          test -n "$XCODEGEN_BIN"
+          chmod +x "$XCODEGEN_BIN"
+          sudo cp "$XCODEGEN_BIN" /usr/local/bin/xcodegen
           xcodebuild -version
           xcodegen --version
       - name: Compile Core ML models
