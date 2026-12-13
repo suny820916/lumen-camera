@@ -65,11 +65,18 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen.lockedcapture
         PRODUCT_NAME: SAGI Lumen Capture
         INFOPLIST_FILE: SAGILumenLockedCapture/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SAGI Lumen Capture
+        INFOPLIST_KEY_NSCameraUsageDescription: SAGI Lumen uses the camera for quick capture.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: SAGI Lumen can save captured media to your photo library.
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.8.1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
+        VALIDATE_PRODUCT: YES
 
   SAGILumenCaptureControl:
     type: app-extension
@@ -88,11 +95,16 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.sagisports.lumen.capturecontrol
         PRODUCT_NAME: SAGI Lumen Capture Control
         INFOPLIST_FILE: SAGILumenCaptureControl/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SAGI Lumen Capture
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.8.1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
+        VALIDATE_PRODUCT: YES
 
   LumenCameraUITests:
     type: bundle.ui-testing
