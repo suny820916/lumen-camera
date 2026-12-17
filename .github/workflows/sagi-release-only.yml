@@ -1,0 +1,31 @@
+name: SAGI Lumen Release Only
+
+on:
+  push:
+    branches: [sagi-lumen-android-v0.7.1]
+    paths:
+      - ".github/workflows/sagi-release-only.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APK artifact from successful build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir dist
+          gh run download 50044925945 --repo "$GITHUB_REPOSITORY" -n SAGI-Lumen-Android-V0.7.1 -D dist
+          ls -lh dist
+          test -f dist/SAGI-Lumen-Android-V0.7.1.apk
+      - name: Publish fixed GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete sagi-lumen-android-v0.7.1 --repo "$GITHUB_REPOSITORY" --yes || true
+          gh release create sagi-lumen-android-v0.7.1             dist/SAGI-Lumen-Android-V0.7.1.apk             dist/VERIFY.txt             dist/SHA256.txt             --repo "$GITHUB_REPOSITORY"             --target sagi-lumen-android-v0.7.1             --title "SAGI Lumen Android V0.7.1"             --notes "OPPO Find X6 / Android. SAGI football camera: 抓拍 / 首发合影 / 肖像 / 视频. APK already passed Android release build and apksigner verification."
