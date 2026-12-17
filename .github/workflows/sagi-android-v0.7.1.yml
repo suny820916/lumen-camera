@@ -1,0 +1,78 @@
+name: SAGI Lumen Android V0.7.1
+
+on:
+  push:
+    branches: [sagi-lumen-android-v0.7.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sagi-lumen-android-v071-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  models:
+    name: Portrait AI model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export portrait segmentation model
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.0 torchvision==0.22.0
+          pip install onnx onnxruntime numpy coremltools==9.0
+          python tools/export_models.py --coreml --out models
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sagi-models
+          path: models/*.onnx
+          if-no-files-found: error
+
+  android:
+    name: Build SAGI APK
+    needs: models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SAGI Android port
+        run: python3 tools/sagi_android_patch.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: sagi-models
+          path: android/app/src/main/assets/models
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Reuse official Lumen Android signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: lumen-android-debug-keystore-v1
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;27.3.13750724" "cmake;3.22.1" > /dev/null
+      - name: Build release APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee gradle.log
+      - name: Verify APK
+        run: |
+          set -e
+          mkdir -p dist
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          cp "$APK" dist/SAGI-Lumen-Android-V0.7.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/SAGI-Lumen-Android-V0.7.1.apk | tee dist/VERIFY.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging dist/SAGI-Lumen-Android-V0.7.1.apk | head -n 20 | tee dist/BADGING.txt
+          sha256sum dist/SAGI-Lumen-Android-V0.7.1.apk | tee dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SAGI-Lumen-Android-V0.7.1
+          path: dist/*
+          if-no-files-found: error
